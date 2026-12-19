@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RetroPort AI · Adaptation studio</title><link rel="stylesheet" href="style.css">
+<header><div><strong><i>◢</i> RetroPort <small>AI</small></strong><span id="host">LOCAL RUNTIME</span></div></header>
+<main>
+<section class="top"><div><label>01 &nbsp; / &nbsp; GAME LIBRARY</label><h1>Adaptation studio</h1></div>
+<button id="import">＋ &nbsp; Import build</button><input hidden type="file" id="file"></section>
+<div id="library"></div><button hidden id="remove">Remove imported build</button>
+<p id="error" role="alert"></p>
+<article id="hero">
+<svg viewBox="0 0 640 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffe496"/><stop offset="1" stop-color="#ff548a"/></linearGradient>
+<pattern id="lines" width="10" height="12" patternUnits="userSpaceOnUse"><rect width="10" height="9" fill="white"/></pattern>
+<mask id="stripe"><rect width="640" height="240" fill="url(#lines)"/></mask>
+</defs>
+<circle cx="462" cy="119" r="89" fill="url(#sun)" mask="url(#stripe)"/>
+<path fill="#885ad1" d="M120 172L279 70 334 118 382 85 454 157 545 80 578 102 640 47V220H120Z"/>
+<path fill="#392975" d="M120 172L279 70 248 138 382 85 344 140 454 157 545 80 514 141 640 47V220H120Z"/>
+<path fill="#181533" d="M80 183L300 120 410 164 465 156 536 136 591 94 640 122V240H80Z"/>
+<path fill="none" stroke="#8863ed" d="M200 169H640M200 176H640M200 187H640M200 205H640M200 231H640M463 164L173 240M463 164L300 240M463 164L390 240M463 164V240M463 164L536 240M463 164L626 240M463 164L753 240"/>
+</svg>
+<div><label id="status"></label><h2 id="title"></h2><p id="summary"></p>
+<button class="primary" id="launch">▶ &nbsp; Launch game</button> <button id="save">↓ &nbsp; Report</button></div></article>
+<nav><button class="on" data-page="overview">Overview</button><button data-page="controls">Controls</button><button data-page="diagnostics">Diagnostics</button><button data-page="assets">Texture converter</button></nav>
+<section id="overview" class="grid"><article><h3>Executable analysis</h3><dl id="analysis"></dl></article><article><h3>Host hardware</h3><dl id="hardware"></dl></article>
+<article><h3>Detected dependencies</h3><div id="deps"></div></article><article><h3>Runtime profile</h3><p id="rec"></p><select id="fps"><option>60</option><option>30</option></select> FPS &nbsp; <select id="scale"><option>2</option><option>3</option><option>4</option></select> × native</article></section>
+<section id="controls" hidden><article><h3>Input profile</h3><p>Choose a key, then press its replacement. Standard gamepads switch automatically. WASD controls movement and mouse motion drives the right stick.</p><div id="mapping"></div><button id="reset">Restore defaults</button></article></section>
+<section id="diagnostics" hidden><article><h3>Compatibility log</h3><p id="log"></p><button id="assist">Ask local AI</button><p id="answer"></p><pre id="detail"></pre></article></section>
+<section id="assets" hidden><article><h3>PS1 texture → PNG</h3><p>Open a 16-bit direct-color TIM texture.</p><input type="file" id="texture"><p id="texmsg"></p><canvas hidden id="image"></canvas><button hidden id="png">Save PNG</button></article></section>
+<footer>RetroPort AI &nbsp; / &nbsp; PS1 homebrew · RP bridge v1 &nbsp; / &nbsp; Local processing</footer>
+</main>
+<dialog><div class="top"><b id="game"></b><div><button id="pause">Pause</button> <button id="close">Exit ×</button></div></div>
+<canvas width="320" height="240" id="screen"></canvas><div id="prompt"></div><div id="metrics"></div></dialog>
+<script type="module" src="app.mjs"></script></html>

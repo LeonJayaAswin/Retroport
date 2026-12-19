@@ -1,0 +1,10 @@
+Vulkan: NVIDIA GeForce RTX 5050 Laptop GPU
+No PlayStation BIOS file found - add for better compatibility
+fps=60 audio=44100 device=1 card=131072
+Restored memory card
+0 320x240 visible=0 hash=2649822504306081792
+239 320x240 visible=30053 hash=15474983378102927528
+359 320x240 visible=30053 hash=1639435088557064440
+479 320x240 visible=30053 hash=7085436948995594328
+599 320x240 visible=30053 hash=10884994187137317664
+frames=600 presented=457 changes=24 audioFrames=440936

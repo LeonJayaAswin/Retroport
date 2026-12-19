@@ -1,0 +1,3 @@
+D:\Projects\Retroport\tools\llvm-mingw-20261215-ucrt-x86_64\bin\llvm-dlltool.exe -m i386:x86-64 -d D:\Projects\Retroport\native\vulkan.def -l vulkan.a
+D:\Projects\Retroport\tools\llvm-mingw-20261215-ucrt-x86_64\bin\clang++.exe -std=c++17 -O2 -static -s -municode -mwindows -ID:\Projects\Retroport\recompile -ID:\Projects\Retroport\tools\Vulkan-Headers-1.3.290\include runtime.cpp vulkan.a -lgdi32 -lshell32 -lwinmm -lxinput9_1_0 -o game.exe
+Compiled 31 game routines for x64
