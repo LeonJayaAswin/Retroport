@@ -2,6 +2,12 @@
 
 Open RetroPort.exe from this workspace and choose **Import game**. Select games/template.cue to try PSX Pong or games/TETRADE_PSX.cue to try Tetrade. The new **View profile** button opens the analysis JSON. Ready builds can be exported to a new Windows EXE. Blocked builds list missing capabilities without launching an emulator. Keep the recompile and tools folders beside the app. The standalone game EXEs can be moved independently.
 
+## Game library
+
+Select a game on the left and a build on the right. Play launches the selected EXE, and Open folder highlights it in Explorer. Use the arrows to page through longer lists. Drop a PS1 file on the window or press Ctrl+O to import. Reimporting the same game matches the PS1 payload fingerprint, even when its filename has changed.
+
+The library remembers imports, new exports, paths and selection under %LOCALAPPDATA%\RetroPort\library-*.txt for this installation folder. Known older builds are matched using recompile/existing.txt. Arbitrary EXEs elsewhere on the PC are not scanned. A missing or modified EXE stays listed with playback disabled. Import the source again if it moved, then use Export EXE to create a fresh build. F1 opens the controls in supported games.
+
 ## Compatibility
 
 | Game | Windows output | Controls |
@@ -26,7 +32,7 @@ Run from the workspace root in PowerShell. Python and the included compiler are 
 - `python recompile/profiles.py games/template.cue games/TETRADE_PSX.cue games/hellocpp.cue` prints adapter and compatibility results.
 - `python recompile/test_profiles.py -v` checks inference, relocated calls, altered and damaged inputs, prompt-to-mask mapping, MyFate classification, and the native Pong test results.
 - `Start-Process ./exports/Pong/Pong.exe -ArgumentList '--test' -Wait` validates paddle movement, points, keyboard, mouse and simulated Xbox. Each game writes test artifacts beside its EXE. Keep test games in separate directories.
-- `./recompile/ui-pong.ps1` drives the Windows dialogs and requires games/template - Native.exe to be unused.
+- `./recompile/test-library.ps1` tests reimport, export and startup selection using the supplied Pong builds. It creates a new Windows EXE and adds it to the library.
 - Rebuild the studio with `./recompile/studio.ps1`, then copy RetroPortNative.exe to RetroPort.exe. The cached portable template supports only original Tetrade away from the full workspace.
 
 ## Tetrade v1.0
@@ -66,7 +72,7 @@ From the project root use PowerShell. Run ./recompile/build.ps1 to regenerate th
 - Start-Process ./exports/Tetrade.exe -ArgumentList '--test' -Wait
 - python recompile/verify.py
 
-The game test writes native-test.log, test-keys.ini and native-*.bmp beside the game. It uses isolated settings, synthetic Windows input and simulated Xbox button masks. It verifies remapping, menu navigation, Marathon score, audio data and Vulkan presentation. The final run ended at frame index 599 with score 88. A physical Xbox controller, subjective audio quality, two-player gameplay and other machines have not been independently verified. recompile/ui-test.ps1 exercises the dialogs and requires an unused default destination in games.
+The game test writes native-test.log, test-keys.ini and native-*.bmp beside the game. It uses isolated settings, synthetic Windows input and simulated Xbox button masks. It verifies remapping, menu navigation, Marathon score, audio data and Vulkan presentation. The final run ended at frame index 599 with score 88. A physical Xbox controller, subjective audio quality, two-player gameplay and other machines have not been independently verified.
 
 PS2 is unsupported. Other games require new code boundaries, SDK mappings, tests and asset profiles. Earlier emulation binaries are separated in legacy-emulation.
 
