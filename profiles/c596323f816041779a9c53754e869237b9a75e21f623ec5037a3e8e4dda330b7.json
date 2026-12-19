@@ -1,0 +1,464 @@
+{
+  "sha256": "c596323f816041779a9c53754e869237b9a75e21f623ec5037a3e8e4dda330b7",
+  "entry": "0x80012484",
+  "load": "0x80010000",
+  "size": 20480,
+  "model": "opcode n-gram nearest neighbor",
+  "functions": {
+    "1148": {
+      "family": "graphics",
+      "nearest_example": "pong.initGraph",
+      "similarity": 1.0,
+      "margin": 0.33852,
+      "verified": true,
+      "service": "initGraph"
+    },
+    "944": {
+      "family": "input",
+      "nearest_example": "pong.initInput",
+      "similarity": 1.0,
+      "margin": 0.35661,
+      "verified": true,
+      "service": "initInput"
+    },
+    "1488": {
+      "family": "graphics",
+      "nearest_example": "pong.setBgColor",
+      "similarity": 1.0,
+      "margin": 0.34392,
+      "verified": true,
+      "service": "setBgColor"
+    },
+    "1972": {
+      "family": "graphics",
+      "nearest_example": "pong.createTile",
+      "similarity": 1.0,
+      "margin": 0.04859,
+      "verified": true,
+      "service": "createTile"
+    },
+    "1880": {
+      "family": "graphics",
+      "nearest_example": "pong.createTile16",
+      "similarity": 1.0,
+      "margin": 0.06412,
+      "verified": true,
+      "service": "createTile16"
+    },
+    "1784": {
+      "family": "graphics",
+      "nearest_example": "pong.createLine",
+      "similarity": 1.0,
+      "margin": 0.04859,
+      "verified": true,
+      "service": "createLine"
+    },
+    "2068": {
+      "family": "graphics",
+      "nearest_example": "pong.sortPrim",
+      "similarity": 1.0,
+      "margin": 0.50439,
+      "verified": true,
+      "service": "sortPrim"
+    },
+    "6052": {
+      "family": "graphics",
+      "nearest_example": "pong.FntPrint",
+      "similarity": 1.0,
+      "margin": 0.14291,
+      "verified": true,
+      "service": "FntPrint"
+    },
+    "6308": {
+      "family": "graphics",
+      "nearest_example": "pong.FntFlush",
+      "similarity": 1.0,
+      "margin": 0.15124,
+      "verified": true,
+      "service": "FntFlush"
+    },
+    "1552": {
+      "family": "graphics",
+      "nearest_example": "pong.display",
+      "similarity": 1.0,
+      "margin": 0.20507,
+      "verified": true,
+      "service": "display"
+    },
+    "1008": {
+      "family": "input",
+      "nearest_example": "pong.readPad",
+      "similarity": 1.0,
+      "margin": 0.0712,
+      "verified": true,
+      "service": "readPad"
+    },
+    "1024": {
+      "family": "input",
+      "nearest_example": "pong.isConnected",
+      "similarity": 1.0,
+      "margin": 0.0712,
+      "verified": true,
+      "service": "isConnected"
+    },
+    "9276": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.timer",
+      "similarity": 0.31106,
+      "margin": 0.04736,
+      "verified": false
+    },
+    "9288": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.timer",
+      "similarity": 0.32966,
+      "margin": 0.06516,
+      "verified": false
+    },
+    "2636": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.timer",
+      "similarity": 0.60926,
+      "margin": 0.03074,
+      "verified": false
+    },
+    "4672": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.pitch",
+      "similarity": 0.24982,
+      "margin": 0.00522,
+      "verified": false
+    },
+    "3900": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.pitch",
+      "similarity": 0.11602,
+      "margin": 0.01515,
+      "verified": false
+    },
+    "4736": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.place_piece",
+      "similarity": 0.5198,
+      "margin": 0.02546,
+      "verified": false
+    },
+    "4628": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.draw",
+      "similarity": 0.39314,
+      "margin": 0.01422,
+      "verified": false
+    },
+    "5272": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.text",
+      "similarity": 0.5789,
+      "margin": 0.00481,
+      "verified": false
+    },
+    "5792": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.draw_piece",
+      "similarity": 0.74189,
+      "margin": 0.00831,
+      "verified": false
+    },
+    "3468": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.place_piece",
+      "similarity": 0.49156,
+      "margin": 0.00576,
+      "verified": false
+    },
+    "2976": {
+      "family": "unclassified",
+      "nearest_example": "pong.FntPrint",
+      "similarity": 0.62526,
+      "margin": 0.00064,
+      "verified": false
+    },
+    "3804": {
+      "family": "unclassified",
+      "nearest_example": "pong.initInput",
+      "similarity": 0.66095,
+      "margin": 0.13242,
+      "verified": false
+    },
+    "3720": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.timer",
+      "similarity": 0.33716,
+      "margin": 0.02767,
+      "verified": false
+    },
+    "3856": {
+      "family": "unclassified",
+      "nearest_example": "pong.initInput",
+      "similarity": 0.34691,
+      "margin": 0.03031,
+      "verified": false
+    },
+    "9264": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.timer",
+      "similarity": 0.28758,
+      "margin": 0.02803,
+      "verified": false
+    },
+    "9324": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_test",
+      "similarity": 0.45466,
+      "margin": 0.0,
+      "verified": false
+    },
+    "9336": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.place_piece",
+      "similarity": 0.51923,
+      "margin": 0.00467,
+      "verified": false
+    },
+    "9004": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.draw",
+      "similarity": 0.55702,
+      "margin": 0.01453,
+      "verified": false
+    },
+    "9220": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.timer",
+      "similarity": 0.37771,
+      "margin": 0.02339,
+      "verified": false
+    },
+    "8368": {
+      "family": "unclassified",
+      "nearest_example": "pong.sortPrim",
+      "similarity": 0.40078,
+      "margin": 0.00238,
+      "verified": false
+    },
+    "8520": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.music_speed",
+      "similarity": 0.52223,
+      "margin": 0.03967,
+      "verified": false
+    },
+    "9236": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.timer",
+      "similarity": 0.34521,
+      "margin": 0.04854,
+      "verified": false
+    },
+    "3212": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.pressed",
+      "similarity": 0.50183,
+      "margin": 0.0,
+      "verified": false
+    },
+    "4004": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.timer",
+      "similarity": 0.3155,
+      "margin": 0.05434,
+      "verified": false
+    },
+    "7772": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.music_speed",
+      "similarity": 0.31613,
+      "margin": 0.02325,
+      "verified": false
+    },
+    "7600": {
+      "family": "unclassified",
+      "nearest_example": "pong.sortPrim",
+      "similarity": 0.40479,
+      "margin": 0.01584,
+      "verified": false
+    },
+    "10060": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.texture",
+      "similarity": 0.55328,
+      "margin": 0.00983,
+      "verified": false
+    },
+    "9616": {
+      "family": "memory",
+      "nearest_example": "tetrade.allocate",
+      "similarity": 1.0,
+      "margin": 0.40785,
+      "verified": false
+    },
+    "11100": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.reverse_rows",
+      "similarity": 0.83567,
+      "margin": 0.0,
+      "verified": false
+    },
+    "11936": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.sheet",
+      "similarity": 0.92902,
+      "margin": 0.02787,
+      "verified": false
+    },
+    "11000": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_state",
+      "similarity": 0.49561,
+      "margin": 0.06442,
+      "verified": false
+    },
+    "9300": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.timer",
+      "similarity": 0.34682,
+      "margin": 0.05202,
+      "verified": false
+    },
+    "9312": {
+      "family": "unclassified",
+      "nearest_example": "pong.readPad",
+      "similarity": 0.37236,
+      "margin": 0.00022,
+      "verified": false
+    },
+    "9252": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.timer",
+      "similarity": 0.28758,
+      "margin": 0.02803,
+      "verified": false
+    },
+    "8804": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.draw",
+      "similarity": 0.56865,
+      "margin": 0.08821,
+      "verified": false
+    },
+    "9364": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.valid_move",
+      "similarity": 0.52851,
+      "margin": 0.01492,
+      "verified": false
+    },
+    "9568": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.allocate",
+      "similarity": 0.70032,
+      "margin": 0.09454,
+      "verified": false
+    },
+    "9500": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_test",
+      "similarity": 0.54211,
+      "margin": 0.01838,
+      "verified": false
+    },
+    "16012": {
+      "family": "unclassified",
+      "nearest_example": "pong.initInput",
+      "similarity": 0.05753,
+      "margin": 0.00225,
+      "verified": false
+    },
+    "11032": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_state",
+      "similarity": 0.57404,
+      "margin": 0.04287,
+      "verified": false
+    },
+    "11376": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.pressed",
+      "similarity": 0.6364,
+      "margin": 0.0,
+      "verified": false
+    },
+    "9456": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.random_value",
+      "similarity": 0.33283,
+      "margin": 0.1036,
+      "verified": false
+    },
+    "10396": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.timer",
+      "similarity": 0.58683,
+      "margin": 0.06794,
+      "verified": false
+    },
+    "0": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.sheet",
+      "similarity": 0.88807,
+      "margin": 0.01536,
+      "verified": false
+    },
+    "15960": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_state",
+      "similarity": 0.33431,
+      "margin": 0.08942,
+      "verified": false
+    },
+    "11148": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.font",
+      "similarity": 0.84966,
+      "margin": 0.0077,
+      "verified": false
+    },
+    "11892": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.sheet",
+      "similarity": 0.86054,
+      "margin": 0.01035,
+      "verified": false
+    },
+    "11596": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_test",
+      "similarity": 0.50609,
+      "margin": 0.0,
+      "verified": false
+    }
+  },
+  "prompts": [],
+  "disc_assets": [],
+  "exportable": true,
+  "adapter": "Pong",
+  "blockers": [],
+  "hooks": {
+    "1148": "initGraph",
+    "944": "initInput",
+    "1488": "setBgColor",
+    "1972": "createTile",
+    "1880": "createTile16",
+    "1784": "createLine",
+    "2068": "sortPrim",
+    "6052": "FntPrint",
+    "6308": "FntFlush",
+    "1552": "display",
+    "1008": "readPad",
+    "1024": "isConnected"
+  },
+  "controls": [
+    "Up",
+    "Down"
+  ]
+}

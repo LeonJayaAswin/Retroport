@@ -1,8 +1,17 @@
+#ifdef RP_PONG
+constexpr int N=2;
+const char* actions[N]={"Paddle up","Paddle down"};
+const U masks[N]={16,64};
+const int defaultKeys[N]={VK_UP,VK_DOWN};
+const int defaultPads[N]={1,2};
+int points[2]{};
+#else
 constexpr int N=9;
 const char* actions[N]={"Start / Pause","Move left","Move right","Hard drop","Soft drop","Rotate left / OK","Rotate right / Back","Hold","Alternate hold"};
 const U masks[N]={8,128,32,16,64,0x4000,0x2000,0x8000,0x400};
 const int defaultKeys[N]={VK_RETURN,VK_LEFT,VK_RIGHT,VK_UP,VK_DOWN,'X','Z','C',VK_MBUTTON};
 const int defaultPads[N]={16,4,8,1,2,4096,8192,16384,256};
+#endif
 int keys[N],pads[N];
 bool down[256]{},tap[256]{},editing=false,capture=false,xbox=false,padColumn=false,testing=false;
 int selection=0,mouseX=0,mouseY=0;
@@ -141,14 +150,23 @@ struct Overlay{
    int x=p.x*W/320,y=p.y*(H-54)/240;
    box(x-86,y-18,172,37,0x261a10);
    label(x-35,y-10,p.player?"P2 JOIN":"PRESS",0xa7f4be);
-   icon(x+36,y,p.player?VK_NUMPAD0:xbox?pads[0]:keys[0],!p.player&&xbox);
+   icon(x+36,y,p.player?VK_NUMPAD0:xbox?pads[p.action]:keys[p.action],!p.player&&xbox);
   }
   box(0,H-54,W,54,0x211710,0);
+#ifdef RP_PONG
+  for(int i=0;i<N;i++){
+   int x=W*(2*i+1)/5;
+   icon(x-48,H-27,(xbox?pads:keys)[i],xbox);
+   label(x+35,H-37,actions[i]);
+   label(W*(1+i*2)/4,12,"Player "+to_string(i+1)+"   "+to_string(points[i]),0xffffff,true);
+  }
+#else
   int indexes[]={5,6,3,7};string hints[]={"OK / Left","Back / Right","Drop","Hold"};
   for(int i=0;i<4;i++){
    int x=W*(2*i+1)/10;
    icon(x-42,H-27,(xbox?pads:keys)[indexes[i]],xbox);label(x+39,H-37,hints[i]);
   }
+#endif
   label(W*9/10,H-37,"F1  Controls",0xacefa2);
   if(editing){
    int x=W/2,y=(H-500)/2;
@@ -165,7 +183,7 @@ struct Overlay{
     }
    }
    label(x,y+440,"Arrows select     Enter rebinds     F5 resets     Esc returns",0xbaf5a1);
-   label(x,y+466,"Player 2   Numpad 0  /  WASD  /  G H J K  or a second Xbox pad");
+   if(N>2)label(x,y+466,"Player 2   Numpad 0  /  WASD  /  G H J K  or a second Xbox pad");
   }
   GdiFlush();
  }

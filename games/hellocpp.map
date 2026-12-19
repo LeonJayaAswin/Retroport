@@ -1,0 +1,326 @@
+__text_start T ffffffff80010000 	C:/PSn00bSDK/projects/MyFate/background.cpp:3
+_ZN10BackgroundC1Ev T ffffffff80010000 18	C:/PSn00bSDK/projects/MyFate/background.cpp:3
+_ZN10BackgroundC2Ev T ffffffff80010000 18	C:/PSn00bSDK/projects/MyFate/background.cpp:3
+_ZN10Background6UpdateEv T ffffffff80010018 70	C:/PSn00bSDK/projects/MyFate/background.cpp:7
+_ZN10Background4DrawER13RenderContext T ffffffff80010088 538	C:/PSn00bSDK/projects/MyFate/background.cpp:25
+_ZN10Background10SwitchTypeENS_4TypeE T ffffffff800105c0 c	C:/PSn00bSDK/projects/MyFate/background.cpp:99
+_ZN6CameraC1E7_VECTORS0_ T ffffffff800105cc f4	C:/PSn00bSDK/projects/MyFate/camera.cpp:9
+_ZN6CameraC2E7_VECTORS0_ T ffffffff800105cc f4	C:/PSn00bSDK/projects/MyFate/camera.cpp:9
+_ZN6Camera6UpdateER3PadR13RenderContext T ffffffff800106c0 108	C:/PSn00bSDK/projects/MyFate/camera.cpp:33
+_ZN6Camera9GetMatrixEv T ffffffff800107c8 c	C:/PSn00bSDK/projects/MyFate/camera.cpp:154
+_ZN2CD4InitEv T ffffffff800107d4 50	C:/PSn00bSDK/projects/MyFate/cd.cpp:5
+_ZN2CD8LoadFileEPKc T ffffffff80010824 108	C:/PSn00bSDK/projects/MyFate/cd.cpp:17
+_ZN4DataC1EPm T ffffffff8001092c 118	C:/PSn00bSDK/projects/MyFate/data.cpp:6
+_ZN4DataC2EPm T ffffffff8001092c 118	C:/PSn00bSDK/projects/MyFate/data.cpp:6
+_ZN4Data8GetLevelEi T ffffffff80010a44 14	C:/PSn00bSDK/projects/MyFate/data.cpp:38
+_ZN4Data6GetNpcEi T ffffffff80010a58 1c	C:/PSn00bSDK/projects/MyFate/data.cpp:42
+_ZN4Data9GetStringEi T ffffffff80010a74 14	C:/PSn00bSDK/projects/MyFate/data.cpp:50
+_ZN13RenderContext9draw_textEiiiPKc W ffffffff80010a88 e8	C:/PSn00bSDK/projects/MyFate/render.h:98
+_ZN8DialougeC1EPc T ffffffff80010b70 20	C:/PSn00bSDK/projects/MyFate/dialouge.cpp:7
+_ZN8DialougeC2EPc T ffffffff80010b70 20	C:/PSn00bSDK/projects/MyFate/dialouge.cpp:7
+_ZN8Dialouge4TalkEt T ffffffff80010b90 11c	C:/PSn00bSDK/projects/MyFate/dialouge.cpp:45
+_ZN8Dialouge6UpdateER3Pad T ffffffff80010cac c4	C:/PSn00bSDK/projects/MyFate/dialouge.cpp:11
+_ZN13RenderContext13new_primitiveI5_TILEEEPT_i W ffffffff80010d70 140	C:/PSn00bSDK/projects/MyFate/render.h:81
+_ZN8Dialouge4DrawER13RenderContext T ffffffff80010eb0 b4	C:/PSn00bSDK/projects/MyFate/dialouge.cpp:32
+_ZN6GroundC1ER4DataP3SMDS3_ T ffffffff80010f64 1f8	C:/PSn00bSDK/projects/MyFate/ground.cpp:10
+_ZN6GroundC2ER4DataP3SMDS3_ T ffffffff80010f64 1f8	C:/PSn00bSDK/projects/MyFate/ground.cpp:10
+_ZN6Ground4DrawER13RenderContextR5_RECTR6Camera T ffffffff8001115c 40c	C:/PSn00bSDK/projects/MyFate/ground.cpp:32
+_ZN6Ground11SwitchLevelER4DataP3SMDS3_i T ffffffff80011568 1d4	C:/PSn00bSDK/projects/MyFate/ground.cpp:98
+_ZN6Ground6UpdateER6PlayerP3SMDS3_R4DataR10BackgroundR8Dialouge T ffffffff8001173c 2e4	C:/PSn00bSDK/projects/MyFate/ground.cpp:119
+_ZN4ItemC1E12DialougeItemR2CD T ffffffff80011a20 ec	C:/PSn00bSDK/projects/MyFate/item.cpp:4
+_ZN4ItemC2E12DialougeItemR2CD T ffffffff80011a20 ec	C:/PSn00bSDK/projects/MyFate/item.cpp:4
+_ZN4Item6UpdateER3Pad T ffffffff80011b0c c0	C:/PSn00bSDK/projects/MyFate/item.cpp:28
+_ZN4Item4GiveEv T ffffffff80011bcc c	C:/PSn00bSDK/projects/MyFate/item.cpp:76
+_ZN13RenderContext13new_primitiveI5_SPRTEEPT_i W ffffffff80011bd8 140	C:/PSn00bSDK/projects/MyFate/render.h:81
+_ZN13RenderContext13new_primitiveI9_DR_TPAGEEEPT_i W ffffffff80011d18 140	C:/PSn00bSDK/projects/MyFate/render.h:81
+_ZN4Item4DrawER13RenderContext T ffffffff80011e58 16c	C:/PSn00bSDK/projects/MyFate/item.cpp:48
+main T ffffffff80011fc4 45c	C:/PSn00bSDK/projects/MyFate/main.cpp:41
+_ZN3NPCC1EP7NPCDataP3SMDS3_ T ffffffff80012420 c0	C:/PSn00bSDK/projects/MyFate/npc.cpp:7
+_ZN3NPCC2EP7NPCDataP3SMDS3_ T ffffffff80012420 c0	C:/PSn00bSDK/projects/MyFate/npc.cpp:7
+_ZN3NPC4DrawER13RenderContextR6Camera T ffffffff800124e0 144	C:/PSn00bSDK/projects/MyFate/npc.cpp:19
+_ZN3NPC6IsNearER5_RECT T ffffffff80012624 38	C:/PSn00bSDK/projects/MyFate/npc.cpp:53
+_ZN3NPC17GetDialougeOffsetER3Pad T ffffffff8001265c c0	C:/PSn00bSDK/projects/MyFate/npc.cpp:58
+_ZN3PadC1Ev T ffffffff8001271c 40	C:/PSn00bSDK/projects/MyFate/pad.cpp:6
+_ZN3PadC2Ev T ffffffff8001271c 40	C:/PSn00bSDK/projects/MyFate/pad.cpp:6
+_ZN3Pad12IsButtonDownE9PadButton T ffffffff8001275c 80	C:/PSn00bSDK/projects/MyFate/pad.cpp:18
+_ZN3Pad8GetStickEi T ffffffff800127dc e4	C:/PSn00bSDK/projects/MyFate/pad.cpp:31
+_ZN3Pad16IsFaceButtonDownEv T ffffffff800128c0 78	C:/PSn00bSDK/projects/MyFate/pad.cpp:62
+_ZN6PlayerC1EP3PadP3SMD T ffffffff80012938 84	C:/PSn00bSDK/projects/MyFate/player.cpp:6
+_ZN6PlayerC2EP3PadP3SMD T ffffffff80012938 84	C:/PSn00bSDK/projects/MyFate/player.cpp:6
+_ZN6Player6UpdateER6Camera T ffffffff800129bc 190	C:/PSn00bSDK/projects/MyFate/player.cpp:21
+_ZN6Player4DrawER13RenderContextR6CameraR5_RECT T ffffffff80012b4c 114	C:/PSn00bSDK/projects/MyFate/player.cpp:45
+_ZN6Player7AddItemEh T ffffffff80012c60 14	C:/PSn00bSDK/projects/MyFate/player.cpp:127
+_ZN12RenderBuffer4drawEv W ffffffff80012c74 40	C:/PSn00bSDK/projects/MyFate/render.h:43
+_ZN12RenderBufferC1Ejj T ffffffff80012cb4 b0	C:/PSn00bSDK/projects/MyFate/render.cpp:5
+_ZN12RenderBufferC2Ejj T ffffffff80012cb4 b0	C:/PSn00bSDK/projects/MyFate/render.cpp:5
+_ZN12RenderBuffer5setupEiiiiiii T ffffffff80012d64 b0	C:/PSn00bSDK/projects/MyFate/render.cpp:27
+_ZN13RenderContextC1Ejj T ffffffff80012e14 58	C:/PSn00bSDK/projects/MyFate/render.cpp:39
+_ZN13RenderContextC2Ejj T ffffffff80012e14 58	C:/PSn00bSDK/projects/MyFate/render.cpp:39
+_ZN13RenderContext5setupEiiiii T ffffffff80012e6c dc	C:/PSn00bSDK/projects/MyFate/render.cpp:45
+_ZN13RenderContext4flipEv T ffffffff80012f48 d4	C:/PSn00bSDK/projects/MyFate/render.cpp:60
+_Z9test_clipP5_RECTss T ffffffff8001301c 84	C:/PSn00bSDK/projects/MyFate/utils.cpp:8
+_Z9quad_clipP5_RECTP8_DVECTORS2_S2_S2_ T ffffffff800130a0 160	C:/PSn00bSDK/projects/MyFate/utils.cpp:54
+_Z11LoadTexturePmP10_TIM_IMAGE T ffffffff80013200 80	C:/PSn00bSDK/projects/MyFate/utils.cpp:81
+_Z9CheckRecsR5_RECTS0_ T ffffffff80013280 ac	C:/PSn00bSDK/projects/MyFate/utils.cpp:95
+_vblank_handler t ffffffff8001332c 40	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/common.c:40
+_process_drawop t ffffffff8001336c bc	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/common.c:47
+_gpu_irq_handler t ffffffff80013428 4c	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/common.c:68
+_gpu_dma_handler t ffffffff80013474 40	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/common.c:75
+_default_vsync_halt t ffffffff800134b4 70	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/common.c:131
+ResetGraph T ffffffff80013524 190	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/common.c:82
+VSync T ffffffff800136b4 124	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/common.c:143
+SetDrawOpType T ffffffff800137d8 10	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/common.c:195
+EnqueueDrawOp T ffffffff800137e8 134	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/common.c:199
+DrawSync T ffffffff8001391c fc	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/common.c:239
+_send_linked_list T ffffffff80013a18 64	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/drawing.c:15
+ClearOTagR T ffffffff80013a7c 98	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/drawing.c:120
+_build_drawenv_ot t ffffffff80013b14 228	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/env.c:37
+SetDefDrawEnv T ffffffff80013d3c b8	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/env.c:81
+DrawOTagEnv T ffffffff80013df4 78	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/env.c:107
+SetDefDispEnv T ffffffff80013e6c 90	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/env.c:149
+PutDispEnv T ffffffff80013efc 218	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/env.c:169
+SetDispMask T ffffffff80014114 2c	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/env.c:276
+FntLoad T ffffffff80014140 20c	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/font.c:27
+FntSort T ffffffff8001434c 218	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/font.c:234
+_dma_transfer t ffffffff80014564 1bc	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/image.c:30
+LoadImage T ffffffff80014720 e8	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/image.c:72
+GetTimInfo T ffffffff80014808 cc	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgpu/image.c:186
+InitGeom T ffffffff800148d4 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgte/initgeom.s:11
+RotMatrix T ffffffff80014938 1cc	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgte/matrix.c:3
+TransMatrix T ffffffff80014b04 30	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgte/matrix.c:63
+ApplyMatrixLV T ffffffff80014b34 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgte/matrix.s:20
+CompMatrixLV T ffffffff80014b94 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgte/matrix.s:52
+MulMatrix0 T ffffffff80014cb4 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgte/matrix.s:205
+PushMatrix T ffffffff80014d8c 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgte/matrix.s:393
+PopMatrix T ffffffff80014dd8 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgte/matrix.s:416
+_isin t ffffffff80014e28 94	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgte/isin.c:15
+isin T ffffffff80014ebc 28	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgte/isin.c:32
+icos T ffffffff80014ee4 28	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxgte/isin.c:36
+_wait_status t ffffffff80014f0c 70	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxspu/common.c:29
+_manual_write t ffffffff80014f7c 128	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxspu/common.c:74
+SpuInit T ffffffff800150a4 170	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxspu/common.c:111
+SpuSetTransferMode T ffffffff80015214 10	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxspu/common.c:196
+_sector_callback t ffffffff80015224 10c	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/cdread.c:35
+_poll_retry t ffffffff80015330 12c	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/cdread.c:56
+CdReadSync T ffffffff8001545c 15c	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/cdread.c:128
+CdReadRetry T ffffffff800155b8 17c	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/cdread.c:91
+CdRead T ffffffff80015734 24	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/cdread.c:119
+_update_status t ffffffff80015758 b8	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/common.c:88
+_cd_irq_handler t ffffffff80015810 2a8	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/common.c:101
+CdCommandF T ffffffff80015ab8 180	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/common.c:249
+CdCommand T ffffffff80015c38 c8	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/common.c:298
+CdControlF T ffffffff80015d00 104	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/common.c:321
+CdControl T ffffffff80015e04 88	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/common.c:347
+CdSync T ffffffff80015e8c e0	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/common.c:377
+CdInit T ffffffff80015f6c 15c	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/common.c:205
+CdLastPos T ffffffff800160c8 c	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/common.c:403
+CdStatus T ffffffff800160d4 14	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/common.c:411
+_CdReadIsoDescriptor t ffffffff800160e8 30c	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/isofs.c:35
+get_pathname t ffffffff800163f4 c0	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/isofs.c:423
+get_pathtable_entry t ffffffff800164b4 118	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/isofs.c:298
+resolve_pathtable_path t ffffffff800165cc 94	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/isofs.c:350
+find_dir_entry t ffffffff80016660 188	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/isofs.c:377
+_CdReadIsoDirectory t ffffffff800167e8 280	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/isofs.c:136
+get_filename t ffffffff80016a68 c0	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/isofs.c:443
+CdSearchFile T ffffffff80016b28 304	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/isofs.c:465
+CdGetSector T ffffffff80016e2c 88	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/misc.c:35
+CdIntToPos T ffffffff80016eb4 f8	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/misc.c:79
+CdPosToInt T ffffffff80016fac a0	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/misc.c:88
+CdMix T ffffffff8001704c 98	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxcd/misc.c:207
+_global_dma_handler t ffffffff800170e4 e8	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxetc/interrupts.c:79
+_global_isr t ffffffff800171cc ec	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxetc/interrupts.c:57
+InterruptCallback T ffffffff800172b8 c8	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxetc/interrupts.c:103
+DMACallback T ffffffff80017380 13c	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxetc/interrupts.c:125
+SetDMAPriority T ffffffff800174bc ac	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxetc/interrupts.c:160
+RestartCallback T ffffffff80017568 c8	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxetc/interrupts.c:203
+ResetCallback T ffffffff80017630 d8	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxetc/interrupts.c:183
+EnterCriticalSection T ffffffff80017708 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxapi/_syscalls.s:13
+ExitCriticalSection T ffffffff80017718 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxapi/_syscalls.s:24
+_96_remove T ffffffff80017728 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxapi/drivers.s:31
+printf T ffffffff80017734 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxapi/stdio.s:119
+InitPAD T ffffffff80017740 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxapi/sys.s:241
+StartPAD T ffffffff8001774c 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxapi/sys.s:249
+ReturnFromException T ffffffff80017758 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxapi/sys.s:265
+HookEntryInt T ffffffff80017764 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxapi/sys.s:281
+ChangeClearPAD T ffffffff80017770 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxapi/sys.s:313
+ChangeClearRCnt T ffffffff8001777c 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/psxapi/sys.s:355
+smdInitData T ffffffff80017788 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:16
+scSetClipRect T ffffffff800177b4 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:36
+smdSortModel T ffffffff800177d4 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:64
+.sort_loop t ffffffff80017808 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:82
+.no_culling t ffffffff80017898 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:131
+.prim_tri t ffffffff800178b8 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:143
+.no_clip_l_x0 t ffffffff80017914 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:163
+.no_clip_r_x0 t ffffffff8001792c 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:163
+.no_clip_t_y0 t ffffffff80017944 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:163
+.no_clip_b_y0 t ffffffff80017958 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:163
+.no_clip_l_x1 t ffffffff8001797c 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:163
+.no_clip_r_x1 t ffffffff80017994 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:163
+.no_clip_t_y1 t ffffffff800179ac 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:163
+.no_clip_b_y1 t ffffffff800179c0 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:163
+.no_clip_l_x2 t ffffffff800179e4 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:163
+.no_clip_r_x2 t ffffffff800179fc 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:163
+.no_clip_t_y2 t ffffffff80017a14 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:163
+.no_clip_b_y2 t ffffffff80017a28 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:165
+.do_draw t ffffffff80017a4c 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:178
+.F3_gouraud t ffffffff80017a88 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:200
+.F3_textured t ffffffff80017aac 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:214
+.F3_light t ffffffff80017af4 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:238
+.F3_light_tex t ffffffff80017b50 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:272
+.F3_light_smt t ffffffff80017b94 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:295
+.F3_light_tex_smt t ffffffff80017bf8 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:328
+.sort_F3_pri t ffffffff80017c44 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:354
+.sort_FT3_pri t ffffffff80017cc0 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:396
+.sort_G3_pri t ffffffff80017d18 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:428
+.sort_GT3_pri t ffffffff80017d94 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:470
+.prim_quad t ffffffff80017dec 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:504
+.no_clip_l_x0_q t ffffffff80017e74 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:542
+.no_clip_r_x0_q t ffffffff80017e8c 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:542
+.no_clip_t_y0_q t ffffffff80017ea4 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:542
+.no_clip_b_y0_q t ffffffff80017eb8 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:542
+.no_clip_l_x1_q t ffffffff80017edc 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:542
+.no_clip_r_x1_q t ffffffff80017ef4 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:542
+.no_clip_t_y1_q t ffffffff80017f0c 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:542
+.no_clip_b_y1_q t ffffffff80017f20 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:542
+.no_clip_l_x2_q t ffffffff80017f44 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:542
+.no_clip_r_x2_q t ffffffff80017f5c 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:542
+.no_clip_t_y2_q t ffffffff80017f74 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:542
+.no_clip_b_y2_q t ffffffff80017f88 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:542
+.no_clip_l_x3_q t ffffffff80017fac 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:542
+.no_clip_r_x3_q t ffffffff80017fc4 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:542
+.no_clip_t_y3_q t ffffffff80017fdc 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:542
+.no_clip_b_y3_q t ffffffff80017ff0 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:544
+.do_draw_q t ffffffff8001802c 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:562
+.F4_gouraud t ffffffff80018068 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:584
+.F4_textured t ffffffff80018094 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:600
+.F4_light t ffffffff800180e4 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:626
+.F4_light_tex t ffffffff80018140 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:660
+.F4_light_smt t ffffffff8001818c 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:685
+.F4_light_tex_smt t ffffffff80018218 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:729
+.sort_F4_pri t ffffffff80018270 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:759
+.sort_FT4_pri t ffffffff800182f0 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:802
+.sort_G4_pri t ffffffff8001834c 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:835
+.sort_GT4_pri t ffffffff800183cc 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:878
+.skip_prim t ffffffff80018428 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:911
+.exit t ffffffff80018430 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/smd/smd.s:916
+_start W ffffffff8001844c 	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/_start.s:16
+_Znaj T ffffffff8001845c 20	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/cpp_support.cpp:26
+_find_fit t ffffffff8001847c 5c	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/malloc.c:82
+InitHeap W ffffffff800184d8 2c	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/malloc.c:40
+sbrk W ffffffff80018504 44	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/malloc.c:53
+TrackHeapUsage W ffffffff80018548 30	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/malloc.c:64
+malloc W ffffffff80018578 1bc	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/malloc.c:98
+free W ffffffff80018734 150	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/malloc.c:236
+_assert_abort T ffffffff80018884 28	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/misc.c:13
+_start_inner T ffffffff800188ac 128	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/start.c:73
+toupper T ffffffff800189d4 20	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/string.c:48
+memcpy T ffffffff800189f4 38	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/string.c:68
+memcmp T ffffffff80018a2c 50	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/string.c:116
+strcpy T ffffffff80018a7c 38	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/string.c:143
+strncpy T ffffffff80018ab4 5c	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/string.c:153
+strcmp T ffffffff80018b10 3c	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/string.c:164
+strchr T ffffffff80018b4c 38	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/string.c:186
+strlen T ffffffff80018b84 2c	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/string.c:234
+strcat T ffffffff80018bb0 68	D:/a/PSn00bSDK/PSn00bSDK/sdk/libpsn00b/libc/string.c:253
+_ZL15ambientLighting r ffffffff80018cc4 9
+_ZL11backgrounds r ffffffff80018cd0 24
+__func__.0 r ffffffff80018e88 e
+__func__.2 r ffffffff80018ecc b
+__func__.1 r ffffffff80018f04 b
+__func__.2 r ffffffff80018f10 e
+__func__.6 r ffffffff80018f20 c
+__func__.7 r ffffffff80018f2c e
+__func__.0 r ffffffff80019018 b
+__func__.7 r ffffffff80019024 a
+_dummy_block r ffffffff80019094 10
+__func__.0 r ffffffff8001919c c
+__func__.0 r ffffffff80019348 a
+__func__.1 r ffffffff80019354 b
+_command_flags r ffffffff80019360 1f
+__func__.4 r ffffffff80019848 d
+__func__.3 r ffffffff80019870 c
+__func__.1 r ffffffff800198f0 f
+__func__.3 r ffffffff80019900 c
+__func__.5 r ffffffff8001990c 12
+_isr_jmp_buf r ffffffff80019920 30
+__CTOR_LIST__ D ffffffff80019980 
+__CTOR_END__ D ffffffff80019988 
+__DTOR_LIST__ D ffffffff80019990 
+__DTOR_END__ D ffffffff80019998 
+_gpu_debug_font D ffffffff80019998 840
+_gpu_debug_font_end d ffffffff8001a1d8 
+_matrix_stack d ffffffff8001a1d8 
+_vsync_halt_func d ffffffff8001a1f8 4
+__func__.0 d ffffffff8001a1fc 8
+__func__.4 d ffffffff8001a204 8
+_transfer_addr d ffffffff8001a20c 2
+__func__.0 d ffffffff8001a214 6
+__bss_start B ffffffff8001a21c 
+_last_hblank b ffffffff8001a21c 2
+_last_vblank b ffffffff8001a220 4
+_vblank_counter b ffffffff8001a224 4
+_drawop_type b ffffffff8001a228 1
+_queue_length b ffffffff8001a229 1
+_queue_tail b ffffffff8001a22a 1
+_queue_head b ffffffff8001a22b 1
+_drawsync_callback b ffffffff8001a22c 4
+_vsync_callback b ffffffff8001a230 4
+_gpu_video_mode B ffffffff8001a234 4
+_font_clut B ffffffff8001a238 2
+_font_tpage B ffffffff8001a23a 2
+_nstreams b ffffffff8001a23c 4
+_next_saved_rect b ffffffff8001a240 4
+_transfer_mode b ffffffff8001a244 4
+_pending_sectors b ffffffff8001a248 4
+_pending_attempts b ffffffff8001a24c 4
+_read_timeout b ffffffff8001a250 4
+_read_addr b ffffffff8001a254 4
+_read_result b ffffffff8001a258 4
+_sector_size b ffffffff8001a25c 4
+_total_sectors b ffffffff8001a260 4
+_read_callback b ffffffff8001a264 4
+_cd_media_changed B ffffffff8001a268 4
+_cd_override_callback B ffffffff8001a26c 4
+_sync_pending b ffffffff8001a270 1
+_ack_pending b ffffffff8001a271 1
+_last_error b ffffffff8001a272 1
+_last_irq b ffffffff8001a273 1
+_last_status b ffffffff8001a274 1
+_last_pos b ffffffff8001a278 4
+_last_mode b ffffffff8001a27c 1
+_last_command b ffffffff8001a27d 1
+_result_ptr b ffffffff8001a280 4
+_pause_callback b ffffffff8001a284 4
+_sync_callback b ffffffff8001a288 4
+_ready_callback b ffffffff8001a28c 4
+_cd_iso_error b ffffffff8001a290 4
+_cd_iso_directory_len b ffffffff8001a294 4
+_cd_iso_directory_buff b ffffffff8001a298 4
+_cd_iso_pathtable_buff b ffffffff8001a29c 4
+_cd_iso_last_dir_lba b ffffffff8001a2a0 4
+_isr_installed b ffffffff8001a2a4 4
+_saved_dma_dicr b ffffffff8001a2a8 4
+_saved_dma_dpcr b ffffffff8001a2ac 4
+_saved_irq_mask b ffffffff8001a2b0 2
+_num_dma_handlers b ffffffff8001a2b4 4
+_alloc_tail b ffffffff8001a2b8 4
+_alloc_head b ffffffff8001a2bc 4
+_alloc_start b ffffffff8001a2c0 4
+_heap_alloc_max b ffffffff8001a2c4 4
+_heap_alloc b ffffffff8001a2c8 4
+_heap_limit b ffffffff8001a2cc 4
+_heap_end b ffffffff8001a2d0 4
+_heap_start b ffffffff8001a2d4 4
+__argv B ffffffff8001a2d8 4
+__argc B ffffffff8001a2dc 4
+_smd_tpage_base B ffffffff8001a2e0 4
+_sc_clip B ffffffff8001a2e4 8
+_draw_queue b ffffffff8001a2ec 100
+_stream b ffffffff8001a3ec e0
+_saved_rects b ffffffff8001a4cc 80
+_cd_iso_descriptor_buff b ffffffff8001a54c 800
+_isr_stack b ffffffff8001ad4c 1000
+_dma_handlers b ffffffff8001bd4c 1c
+_irq_handlers b ffffffff8001bd68 2c
+_end B ffffffff8001bd94 
+_gp d ffffffff800221f0 

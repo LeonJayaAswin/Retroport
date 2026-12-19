@@ -72,7 +72,7 @@ void letters(Font f,int x,int y,string text){
   x+=n;
  }
 }
-struct Prompt{int x,y,player;};
+struct Prompt{int x,y,player,action=0;};
 vector<Prompt> prompts;
 void host_text(){
  string s=(char*)ptr(r[7]);int x=r[5],y=r[6];auto f=fonts.at(r[4]);
@@ -81,9 +81,18 @@ void host_text(){
   if(s=="%6d"&&scoreCalls++==0)topScore=val;
   char buf[32];snprintf(buf,sizeof buf,s=="%6d"?"%6d":"%2d",val);s=buf;
  }else if(s=="Random Generator: %3s ")s="Random Generator: "+string((char*)ptr(arg(4)));
+#ifdef RP_PROFILE
+ else if(int act=actionFor(r[7]);act>=0){
+  if(f.size==16)prompts.push_back({x<160?80:240,y,x<160?0:1,act});
+  else prompts.push_back({x+int(s.size())*4,y+4,0,act});
+  return;
+ }
+ else if(s=="PRESS")return;
+#else
  else if(s=="Press Start"){prompts.push_back({160,y+4,0});return;}
  else if(s=="PRESS")return;
  else if(s=="START"){prompts.push_back({x<160?80:240,y,x<160?0:1});return;}
+#endif
  letters(f,x,y,s);r[2]=0;
 }
 void compose(){

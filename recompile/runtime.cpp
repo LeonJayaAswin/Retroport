@@ -14,10 +14,13 @@
 #include "../native/display.hpp"
 using namespace std;
 namespace fs=std::filesystem;
+#if __has_include("generated.hpp")
+#include "generated.hpp"
+#endif
 #include "gamehost.hpp"
 #include "controls.hpp"
 void host_present();
-#include "game.inc"
+
 Display output;
 HWND window;
 ofstream report;
@@ -39,7 +42,14 @@ void drawFrame(){
  }
  output.present();
 }
+#ifdef RP_PONG
+#include "pong.hpp"
+#endif
+#include "game.inc"
 void runCheck(){
+#ifdef RP_PONG
+ checkPong();
+#else
  auto key=[](int k){SendMessageW(window,WM_KEYDOWN,k,0);SendMessageW(window,WM_KEYUP,k,0);};
  if(frame==0){
   drawFrame();snapshot();
@@ -72,6 +82,7 @@ void runCheck(){
   report<<"PASS: native game, input, scoring and audio"<<endl;
   throw Done{};
  }
+#endif
 }
 void host_present(){
  compose();
@@ -95,16 +106,24 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,LPWSTR command,int){
  try{
   if(testing)report.open(folder/"native-test.log");
   ifstream in(fs::path(exe),ios::binary);
+#ifdef RP_PONG
+  const wchar_t* title=L"PSX Pong  |  Native x64   -   F1  Controls";
+  const char* ini="Pong.ini";
+  char tag[7];in.seekg(-7,ios::end);if(!in.read(tag,7)||memcmp(tag,"RP-PONG",7))throw runtime_error("Incomplete export");
+#else
+  const wchar_t* title=L"Tetrade   |   Native x64     -     F1  Controls";
+  const char* ini="Tetrade.ini";
   in.seekg(-streamoff(dataLen),ios::end);in.read((char*)arena+dataStart,dataLen);
   if(!in||memcmp(arena+dataStart,"%6d",4))throw runtime_error("Tetrade assets missing");
+#endif
   wchar_t root[MAX_PATH];SHGetFolderPathW(nullptr,CSIDL_LOCAL_APPDATA,nullptr,0,root);
   fs::path dir=testing?folder:fs::path(root)/"RetroPort";
-  fs::create_directories(dir);config=(dir/(testing?"test-keys.ini":"Tetrade.ini")).wstring();settings(false,testing);
+  fs::create_directories(dir);config=(dir/(testing?"test-keys.ini":ini)).wstring();settings(false,testing);
   WNDCLASSW wc{};wc.hInstance=inst;wc.lpfnWndProc=proc;wc.lpszClassName=L"NativeTetrade";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);RegisterClassW(&wc);
   int width=GetSystemMetrics(SM_CYSCREEN)>=870?960:720;
   RECT bounds{0,0,width,width*3/4+54};
   DWORD style=WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX;AdjustWindowRect(&bounds,style,FALSE);
-  window=CreateWindowW(wc.lpszClassName,L"Tetrade   |   Native x64     -     F1  Controls",style,CW_USEDEFAULT,CW_USEDEFAULT,bounds.right-bounds.left,bounds.bottom-bounds.top,nullptr,nullptr,inst,nullptr);
+  window=CreateWindowW(wc.lpszClassName,title,style,CW_USEDEFAULT,CW_USEDEFAULT,bounds.right-bounds.left,bounds.bottom-bounds.top,nullptr,nullptr,inst,nullptr);
   ShowWindow(window,SW_SHOW);output.init(window);overlay.init(output.extent.width,output.extent.height);audio.init();
   if(testing)report<<"Vulkan: "<<output.gpu<<" audio="<<bool(audio.h)<<endl;
   r[29]=0x801ff000;
@@ -112,7 +131,7 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,LPWSTR command,int){
  }catch(Done&){timeEndPeriod(1);return testing&&frame!=599?2:0;}
  catch(exception& e){
   if(testing)report<<"ERROR frame "<<frame<<": "<<e.what()<<endl;
-  else MessageBoxA(nullptr,e.what(),"Tetrade",MB_ICONERROR);
+  else MessageBoxA(nullptr,e.what(),"RetroPort",MB_ICONERROR);
   return 1;
  }
  return 0;

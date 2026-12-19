@@ -53,19 +53,40 @@ bool toolchain(){
  auto dir=self.parent_path();
  return fs::exists(dir/"recompile"/"rebuild.py")&&fs::exists(dir/"tools"/"llvm-mingw-20261215-ucrt-x86_64"/"bin"/"clang++.exe");
 }
+struct Analysis{bool ready=false;string summary,hint,profile;};
+Analysis analyzeGame(Path source){
+ if(!toolchain()){
+  inspect(source);return {true,"Tetrade / offline profile","Portable build uses cached native code.",""};
+ }
+ wchar_t folder[MAX_PATH],path[MAX_PATH];
+ require(GetTempPathW(MAX_PATH,folder)&&GetTempFileNameW(folder,L"rpa",0,path),"Cannot create profile status file.");
+ auto dir=self.parent_path();
+ wstring command=L"python.exe -I \""+(dir/"recompile"/"rebuild.py").wstring()+L"\" --inspect \""+source.wstring()+L"\" \""+path+L"\"";
+ STARTUPINFOW info{sizeof(info)};PROCESS_INFORMATION pi{};
+ if(!CreateProcessW(nullptr,command.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,nullptr,dir.c_str(),&info,&pi)){
+  DeleteFileW(path);throw runtime_error("Python is required for automatic profiles.");
+ }
+ WaitForSingleObject(pi.hProcess,INFINITE);CloseHandle(pi.hThread);CloseHandle(pi.hProcess);
+ ifstream stream{Path(path)};Analysis result;string state;
+ getline(stream,state);getline(stream,result.summary);getline(stream,result.hint);getline(stream,result.profile);
+ stream.close();DeleteFileW(path);
+ require(!result.summary.empty(),"Analysis failed. Check recompile/build.log.");
+ result.ready=state=="1";return result;
+}
 void build(Path source,Path dst){
  require(lower(dst.extension().string())==".exe","Select an EXE destination.");
  require(!fs::exists(dst),"File already exists. Choose a different name.");
- auto game=inspect(source);
+
  if(toolchain()){
   auto dir=self.parent_path();
-  wstring command=L"python.exe -I \""+(dir/"recompile"/"rebuild.py").wstring()+L"\" \""+game.path.wstring()+L"\" \""+dst.wstring()+L"\"";
+  wstring command=L"python.exe -I \""+(dir/"recompile"/"rebuild.py").wstring()+L"\" \""+source.wstring()+L"\" \""+dst.wstring()+L"\"";
   STARTUPINFOW info{sizeof(info)};PROCESS_INFORMATION pi{};
   require(CreateProcessW(nullptr,command.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,nullptr,dir.c_str(),&info,&pi),"Cannot run Python compiler driver.");
   WaitForSingleObject(pi.hProcess,INFINITE);DWORD rc=1;GetExitCodeProcess(pi.hProcess,&rc);
   CloseHandle(pi.hProcess);CloseHandle(pi.hThread);
   require(!rc&&fs::exists(dst),"Native compilation failed. See recompile/build.log.");
  }else{
+  auto game=inspect(source);
   // Portable cache contains compiled code only. Its profile must match the entire input.
   auto res=FindResourceW(nullptr,MAKEINTRESOURCEW(101),RT_RCDATA);
   require(res,"Native code missing.");

@@ -1,0 +1,924 @@
+{
+  "sha256": "a045fa4848885981336ed45b8911f48e037e728c81bd994669a7498fa6c65788",
+  "entry": "0x8001844c",
+  "load": "0x80010000",
+  "size": 43008,
+  "model": "opcode n-gram nearest neighbor",
+  "functions": {
+    "18644": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_test",
+      "similarity": 0.26957,
+      "margin": 0.00563,
+      "verified": false
+    },
+    "18744": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.sheet",
+      "similarity": 0.93141,
+      "margin": 0.03507,
+      "verified": false
+    },
+    "19252": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.music_speed",
+      "similarity": 0.23637,
+      "margin": 0.002,
+      "verified": false
+    },
+    "19204": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.swap",
+      "similarity": 0.36027,
+      "margin": 0.0186,
+      "verified": false
+    },
+    "24428": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.timer",
+      "similarity": 0.59566,
+      "margin": 0.07914,
+      "verified": false
+    },
+    "20644": {
+      "family": "unclassified",
+      "nearest_example": "pong.initGraph",
+      "similarity": 0.33608,
+      "margin": 0.02416,
+      "verified": false
+    },
+    "21012": {
+      "family": "unclassified",
+      "nearest_example": "pong.initGraph",
+      "similarity": 0.5698,
+      "margin": 0.00357,
+      "verified": false
+    },
+    "30516": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.timer",
+      "similarity": 0.28758,
+      "margin": 0.02803,
+      "verified": false
+    },
+    "27432": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.sheet",
+      "similarity": 0.84288,
+      "margin": 0.01517,
+      "verified": false
+    },
+    "34168": {
+      "family": "memory",
+      "nearest_example": "tetrade.allocate",
+      "similarity": 1.0,
+      "margin": 0.40785,
+      "verified": false
+    },
+    "24068": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.swap",
+      "similarity": 0.59786,
+      "margin": 0.0,
+      "verified": false
+    },
+    "22324": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.text",
+      "similarity": 0.60493,
+      "margin": 0.01398,
+      "verified": false
+    },
+    "21596": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.allocate",
+      "similarity": 0.66497,
+      "margin": 0.02106,
+      "verified": false
+    },
+    "17228": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.sheet",
+      "similarity": 0.88232,
+      "margin": 0.0141,
+      "verified": false
+    },
+    "34948": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.seed",
+      "similarity": 0.68088,
+      "margin": 0.07595,
+      "verified": false
+    },
+    "35508": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_state",
+      "similarity": 0.42607,
+      "margin": 0.00366,
+      "verified": false
+    },
+    "10076": {
+      "family": "input",
+      "nearest_example": "pong.isConnected",
+      "similarity": 1.0,
+      "margin": 0.0712,
+      "verified": false
+    },
+    "2960": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.reverse_rows",
+      "similarity": 0.75734,
+      "margin": 0.0,
+      "verified": false
+    },
+    "3440": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.pick_piece",
+      "similarity": 0.67829,
+      "margin": 0.02787,
+      "verified": false
+    },
+    "2696": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.reset_player",
+      "similarity": 0.67974,
+      "margin": 0.00638,
+      "verified": false
+    },
+    "2628": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.lose",
+      "similarity": 0.62001,
+      "margin": 0.00274,
+      "verified": false
+    },
+    "2648": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.lose",
+      "similarity": 0.64875,
+      "margin": 0.00256,
+      "verified": false
+    },
+    "9248": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.init_game",
+      "similarity": 0.45466,
+      "margin": 0.01115,
+      "verified": false
+    },
+    "12448": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.sheet",
+      "similarity": 0.82224,
+      "margin": 0.01706,
+      "verified": false
+    },
+    "9440": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotate_cw",
+      "similarity": 0.75329,
+      "margin": 0.0,
+      "verified": false
+    },
+    "34612": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.texture",
+      "similarity": 0.55328,
+      "margin": 0.00983,
+      "verified": false
+    },
+    "1472": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.init_player",
+      "similarity": 0.5043,
+      "margin": 0.10186,
+      "verified": false
+    },
+    "5480": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.sheet",
+      "similarity": 0.94466,
+      "margin": 0.03108,
+      "verified": false
+    },
+    "9764": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.text",
+      "similarity": 0.70177,
+      "margin": 0.02034,
+      "verified": false
+    },
+    "10432": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.game_main",
+      "similarity": 0.5214,
+      "margin": 0.01067,
+      "verified": false
+    },
+    "9820": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.random_piece",
+      "similarity": 0.61121,
+      "margin": 0.02233,
+      "verified": false
+    },
+    "2084": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.game_main",
+      "similarity": 0.5903,
+      "margin": 0.00357,
+      "verified": false
+    },
+    "12800": {
+      "family": "graphics",
+      "nearest_example": "tetrade.texture",
+      "similarity": 1.0,
+      "margin": 0.28273,
+      "verified": false
+    },
+    "7128": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.pick_piece",
+      "similarity": 0.67829,
+      "margin": 0.02787,
+      "verified": false
+    },
+    "7448": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.pick_piece",
+      "similarity": 0.67829,
+      "margin": 0.02787,
+      "verified": false
+    },
+    "13604": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.versus",
+      "similarity": 0.50906,
+      "margin": 0.01664,
+      "verified": false
+    },
+    "16704": {
+      "family": "unclassified",
+      "nearest_example": "pong.FntPrint",
+      "similarity": 0.76951,
+      "margin": 0.04427,
+      "verified": false
+    },
+    "11796": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.font",
+      "similarity": 0.69429,
+      "margin": 0.03072,
+      "verified": false
+    },
+    "11884": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.sheet",
+      "similarity": 0.96095,
+      "margin": 0.00473,
+      "verified": false
+    },
+    "2004": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.game_main",
+      "similarity": 0.64801,
+      "margin": 0.05268,
+      "verified": false
+    },
+    "1484": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.init_player",
+      "similarity": 0.49171,
+      "margin": 0.10673,
+      "verified": false
+    },
+    "30644": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotate",
+      "similarity": 0.60688,
+      "margin": 0.0082,
+      "verified": false
+    },
+    "10012": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.game_main",
+      "similarity": 0.71583,
+      "margin": 0.03932,
+      "verified": false
+    },
+    "2348": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.reverse_rows",
+      "similarity": 0.87543,
+      "margin": 0.01167,
+      "verified": false
+    },
+    "30600": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.play",
+      "similarity": 0.26435,
+      "margin": 0.00838,
+      "verified": false
+    },
+    "3940": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.sheet",
+      "similarity": 0.83431,
+      "margin": 0.00528,
+      "verified": false
+    },
+    "2676": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.place_piece",
+      "similarity": 0.72279,
+      "margin": 0.04202,
+      "verified": false
+    },
+    "2928": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.sheet",
+      "similarity": 0.7095,
+      "margin": 0.004,
+      "verified": false
+    },
+    "10552": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.init_player",
+      "similarity": 0.31916,
+      "margin": 0.20935,
+      "verified": false
+    },
+    "0": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_state",
+      "similarity": 0.57528,
+      "margin": 0.00928,
+      "verified": false
+    },
+    "6688": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.swap",
+      "similarity": 0.53933,
+      "margin": 0.01124,
+      "verified": false
+    },
+    "10684": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.text",
+      "similarity": 0.69986,
+      "margin": 0.03682,
+      "verified": false
+    },
+    "5948": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.sheet",
+      "similarity": 0.96029,
+      "margin": 0.01145,
+      "verified": false
+    },
+    "3244": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.held",
+      "similarity": 0.60502,
+      "margin": 0.00431,
+      "verified": false
+    },
+    "24": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_state",
+      "similarity": 0.55719,
+      "margin": 0.00978,
+      "verified": false
+    },
+    "136": {
+      "family": "unclassified",
+      "nearest_example": "pong.isConnected",
+      "similarity": 0.60305,
+      "margin": 0.02459,
+      "verified": false
+    },
+    "1728": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.play",
+      "similarity": 0.54531,
+      "margin": 0.08979,
+      "verified": false
+    },
+    "4444": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.sheet",
+      "similarity": 0.92919,
+      "margin": 0.01614,
+      "verified": false
+    },
+    "11084": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotate_cw",
+      "similarity": 0.75329,
+      "margin": 0.0,
+      "verified": false
+    },
+    "3760": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.swap",
+      "similarity": 0.55685,
+      "margin": 0.0,
+      "verified": false
+    },
+    "12104": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.present",
+      "similarity": 0.75458,
+      "margin": 0.09056,
+      "verified": false
+    },
+    "6924": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.pressed",
+      "similarity": 0.62667,
+      "margin": 0.04178,
+      "verified": false
+    },
+    "7768": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.pressed",
+      "similarity": 0.62829,
+      "margin": 0.0,
+      "verified": false
+    },
+    "7116": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.pick_piece",
+      "similarity": 0.69955,
+      "margin": 0.00886,
+      "verified": false
+    },
+    "11360": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.draw",
+      "similarity": 0.53905,
+      "margin": 0.01585,
+      "verified": false
+    },
+    "1992": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.game_main",
+      "similarity": 0.63918,
+      "margin": 0.10126,
+      "verified": false
+    },
+    "19348": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.play",
+      "similarity": 0.17486,
+      "margin": 0.02673,
+      "verified": false
+    },
+    "19852": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.init_player",
+      "similarity": 0.31219,
+      "margin": 0.20086,
+      "verified": false
+    },
+    "30676": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotate",
+      "similarity": 0.59411,
+      "margin": 0.02725,
+      "verified": false
+    },
+    "19928": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.play",
+      "similarity": 0.22306,
+      "margin": 0.01895,
+      "verified": false
+    },
+    "12928": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.valid_move",
+      "similarity": 0.40646,
+      "margin": 0.03357,
+      "verified": false
+    },
+    "30528": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.timer",
+      "similarity": 0.28845,
+      "margin": 0.02547,
+      "verified": false
+    },
+    "30540": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.timer",
+      "similarity": 0.28019,
+      "margin": 0.02377,
+      "verified": false
+    },
+    "30576": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.init_player",
+      "similarity": 0.38182,
+      "margin": 0.08682,
+      "verified": false
+    },
+    "10204": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_state",
+      "similarity": 0.50707,
+      "margin": 0.0287,
+      "verified": false
+    },
+    "15860": {
+      "family": "unclassified",
+      "nearest_example": "pong.initInput",
+      "similarity": 0.75882,
+      "margin": 0.07888,
+      "verified": false
+    },
+    "33884": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.draw",
+      "similarity": 0.60396,
+      "margin": 0.08881,
+      "verified": false
+    },
+    "15676": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.pitch",
+      "similarity": 0.19903,
+      "margin": 0.03014,
+      "verified": false
+    },
+    "15980": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.pitch",
+      "similarity": 0.20196,
+      "margin": 0.01846,
+      "verified": false
+    },
+    "11444": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.init_game",
+      "similarity": 0.56436,
+      "margin": 0.00256,
+      "verified": false
+    },
+    "11620": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotate_cw",
+      "similarity": 0.95973,
+      "margin": 0.0,
+      "verified": false
+    },
+    "14972": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.draw",
+      "similarity": 0.38696,
+      "margin": 0.00259,
+      "verified": false
+    },
+    "16660": {
+      "family": "unclassified",
+      "nearest_example": "pong.FntPrint",
+      "similarity": 0.77166,
+      "margin": 0.04233,
+      "verified": false
+    },
+    "14620": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.place_piece",
+      "similarity": 0.49156,
+      "margin": 0.00576,
+      "verified": false
+    },
+    "14004": {
+      "family": "unclassified",
+      "nearest_example": "pong.FntPrint",
+      "similarity": 0.6211,
+      "margin": 0.00041,
+      "verified": false
+    },
+    "16124": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.place_piece",
+      "similarity": 0.56138,
+      "margin": 0.0321,
+      "verified": false
+    },
+    "11380": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.swap",
+      "similarity": 0.57958,
+      "margin": 0.00174,
+      "verified": false
+    },
+    "12316": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_test",
+      "similarity": 0.45502,
+      "margin": 0.00391,
+      "verified": false
+    },
+    "18440": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_test",
+      "similarity": 0.46457,
+      "margin": 0.02359,
+      "verified": false
+    },
+    "18208": {
+      "family": "unclassified",
+      "nearest_example": "pong.display",
+      "similarity": 0.49234,
+      "margin": 0.01361,
+      "verified": false
+    },
+    "13164": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.pressed",
+      "similarity": 0.45989,
+      "margin": 0.0,
+      "verified": false
+    },
+    "30588": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.init_player",
+      "similarity": 0.32831,
+      "margin": 0.06995,
+      "verified": false
+    },
+    "30256": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.draw",
+      "similarity": 0.55702,
+      "margin": 0.01453,
+      "verified": false
+    },
+    "30472": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.timer",
+      "similarity": 0.37771,
+      "margin": 0.02339,
+      "verified": false
+    },
+    "29368": {
+      "family": "unclassified",
+      "nearest_example": "pong.sortPrim",
+      "similarity": 0.40078,
+      "margin": 0.00238,
+      "verified": false
+    },
+    "29568": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.music_speed",
+      "similarity": 0.52223,
+      "margin": 0.03967,
+      "verified": false
+    },
+    "30488": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.timer",
+      "similarity": 0.34521,
+      "margin": 0.04854,
+      "verified": false
+    },
+    "29884": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.valid_move",
+      "similarity": 0.32502,
+      "margin": 0.00578,
+      "verified": false
+    },
+    "14296": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.pitch",
+      "similarity": 0.50041,
+      "margin": 0.02173,
+      "verified": false
+    },
+    "15124": {
+      "family": "unclassified",
+      "nearest_example": "pong.sortPrim",
+      "similarity": 0.39771,
+      "margin": 0.04845,
+      "verified": false
+    },
+    "14312": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.pressed",
+      "similarity": 0.51577,
+      "margin": 0.0,
+      "verified": false
+    },
+    "35284": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_state",
+      "similarity": 0.47538,
+      "margin": 0.04419,
+      "verified": false
+    },
+    "20156": {
+      "family": "unclassified",
+      "nearest_example": "pong.initInput",
+      "similarity": 0.64249,
+      "margin": 0.0301,
+      "verified": false
+    },
+    "20196": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.draw",
+      "similarity": 0.63347,
+      "margin": 0.00518,
+      "verified": false
+    },
+    "19636": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.play",
+      "similarity": 0.18119,
+      "margin": 0.01673,
+      "verified": false
+    },
+    "20008": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_test",
+      "similarity": 0.37872,
+      "margin": 0.03071,
+      "verified": false
+    },
+    "20236": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.draw",
+      "similarity": 0.49505,
+      "margin": 0.06325,
+      "verified": false
+    },
+    "20348": {
+      "family": "unclassified",
+      "nearest_example": "pong.FntPrint",
+      "similarity": 0.65615,
+      "margin": 0.00238,
+      "verified": false
+    },
+    "23224": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.menu",
+      "similarity": 0.44753,
+      "margin": 0.01183,
+      "verified": false
+    },
+    "28204": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.timer",
+      "similarity": 0.41511,
+      "margin": 0.03841,
+      "verified": false
+    },
+    "24776": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.versus",
+      "similarity": 0.58098,
+      "margin": 0.03077,
+      "verified": false
+    },
+    "28588": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.place_piece",
+      "similarity": 0.6094,
+      "margin": 0.02405,
+      "verified": false
+    },
+    "28340": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_test",
+      "similarity": 0.4448,
+      "margin": 0.03539,
+      "verified": false
+    },
+    "23608": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.pressed",
+      "similarity": 0.58636,
+      "margin": 0.0,
+      "verified": false
+    },
+    "24204": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_test",
+      "similarity": 0.50864,
+      "margin": 0.0003,
+      "verified": false
+    },
+    "21296": {
+      "family": "unclassified",
+      "nearest_example": "pong.display",
+      "similarity": 0.66988,
+      "margin": 0.06193,
+      "verified": false
+    },
+    "21944": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.text",
+      "similarity": 0.76529,
+      "margin": 0.01018,
+      "verified": false
+    },
+    "22360": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.play",
+      "similarity": 0.56516,
+      "margin": 0.02956,
+      "verified": false
+    },
+    "23808": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.versus",
+      "similarity": 0.63955,
+      "margin": 0.03122,
+      "verified": false
+    },
+    "28748": {
+      "family": "unclassified",
+      "nearest_example": "pong.createTile16",
+      "similarity": 0.47659,
+      "margin": 0.02745,
+      "verified": false
+    },
+    "34120": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.allocate",
+      "similarity": 0.70032,
+      "margin": 0.09454,
+      "verified": false
+    },
+    "34052": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_test",
+      "similarity": 0.54211,
+      "margin": 0.01838,
+      "verified": false
+    },
+    "35316": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_state",
+      "similarity": 0.50411,
+      "margin": 0.06313,
+      "verified": false
+    },
+    "25780": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.draw_board",
+      "similarity": 0.63505,
+      "margin": 0.00297,
+      "verified": false
+    },
+    "35452": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_state",
+      "similarity": 0.47416,
+      "margin": 0.07334,
+      "verified": false
+    },
+    "24788": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.versus",
+      "similarity": 0.59261,
+      "margin": 0.03139,
+      "verified": false
+    },
+    "35600": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.rotation_state",
+      "similarity": 0.57531,
+      "margin": 0.06636,
+      "verified": false
+    },
+    "26060": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.text",
+      "similarity": 0.56763,
+      "margin": 0.02903,
+      "verified": false
+    }
+  },
+  "prompts": [],
+  "disc_assets": [
+    "\\EXPORT.BIN;1",
+    "\\NPC.SMD;1",
+    "\\PLAY.SMD;1",
+    "\\QUEST.SMD;1",
+    "\\RING.TIM;1",
+    "\\SKY.TIM;1",
+    "\\TILES.TIM;1",
+    "\\VAPOUR.TIM;1"
+  ],
+  "exportable": false,
+  "adapter": null,
+  "blockers": [
+    "No validated native game loop or SDK adapter",
+    "Requires disc asset loading",
+    "Requires model rendering"
+  ],
+  "hooks": {}
+}

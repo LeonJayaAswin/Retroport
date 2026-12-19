@@ -1,0 +1,13 @@
+Vulkan: NVIDIA GeForce RTX 5050 Laptop GPU audio=1
+0 paddle=72 ball=154,114 score=0:0
+60 paddle=20 ball=274,218 score=0:0
+120 paddle=130 ball=154,98 score=0:0
+180 paddle=144 ball=34,18 score=0:0
+240 paddle=144 ball=68,196 score=0:1
+300 paddle=144 ball=112,136 score=0:1
+360 paddle=144 ball=232,16 score=0:1
+420 paddle=144 ball=196,100 score=0:1
+480 paddle=144 ball=76,220 score=0:1
+540 paddle=144 ball=104,112 score=0:1
+599 paddle=144 ball=222,2 score=0:1
+PASS: original paddle, AI opponent, scoring, keyboard, mouse and simulated Xbox

@@ -30,7 +30,12 @@ hooks={0x4160:'texture',0x41e0:'sprite',0x4318:'sheet',0x44a8:'draw',0x44e8:'rec
        0x7a7c:'allocate',0x7ed8:'random_value',0x7f08:'seed'}
 # Host initializes devices up front, polls both pads at frame end, no BIOS logging.
 ignored={0x4718,0x4b38,0x5250,0x48a0,0x5868,0x7904,0x64a0,0x4ab0}
-def translate(body):
+def translate(body,profile=None):
+    pong=profile and profile['adapter']=='Pong'
+    table={0:'game_main'} if pong else functions
+    services=profile['hooks'] if profile else hooks
+    ranges=list(table)
+    end_pc=0x3b0 if pong else 0x3d10
     def word(pc): return struct.unpack_from('<I',body,pc)[0]
     def reg(r): return f'r[{r}]' if r else '0u'
     def emit(pc):
@@ -44,13 +49,13 @@ def translate(body):
         if op==3:
             delay()
             t=(w&0x3ffffff)*4-0x10000
-            if t in ignored:return ''
-            name='game_'+functions[t] if t in functions else 'host_'+hooks[t]
+            if not pong and t in ignored:return ''
+            name='game_'+table[t] if t in table else 'host_'+services[t]
             return f'{name}();'
         if op in (1,4,5,6,7):
             delay()
             target=pc+4+i*4
-            test={1:f'I({a})<0',4:f'{a}=={b}',5:f'{a}!={b}',6:f'I({a})<=0',7:f'I({a})>0'}[op]
+            test={1:f'I({a})>=0' if w>>16&31 else f'I({a})<0',4:f'{a}=={b}',5:f'{a}!={b}',6:f'I({a})<=0',7:f'I({a})>0'}[op]
             return f'if({test}) goto L{target:x};'
         if not op:
             if fn==8:
@@ -65,15 +70,15 @@ def translate(body):
             return f'{d}={expr};'
         addr=f'{a}+({i})'
         if op in [40,41,43]:return f'store<{ {40:"uint8_t",41:"uint16_t",43:"U"}[op] }>({addr},{b});'
-        expr={9:addr,10:f'I({a})<{i}',11:f'{a}<U({i})',13:f'{a}|{u}u',15:f'{u}u<<16',
-              35:f'load<U>({addr})',36:f'load<uint8_t>({addr})',37:f'load<uint16_t>({addr})'}[op]
+        expr={9:addr,10:f'I({a})<{i}',11:f'{a}<U({i})',12:f'{a}&{u}u',13:f'{a}|{u}u',15:f'{u}u<<16',
+              33:f'load<int16_t>({addr})',35:f'load<U>({addr})',36:f'load<uint8_t>({addr})',37:f'load<uint16_t>({addr})'}[op]
         return f'{b}={expr};'
     result=['// Generated from the PS1 executable. No runtime instruction decoder.']
-    for name in names:result.append(f'void game_{name}();')
-    for start,end in zip(starts,starts[1:]+[0x3d10]):
+    for name in table.values():result.append(f'void game_{name}();')
+    for start,end in zip(ranges,ranges[1:]+[end_pc]):
         lines=[(pc,emit(pc)) for pc in range(start,end,4)]
         labels={line.split('goto ')[1][:-1] for _,line in lines if 'goto ' in line}
-        result.append(f'void game_{functions[start]}() {{')
+        result.append(f'void game_{table[start]}() {{')
         for pc,line in lines:
             label=f'L{pc:x}'
             if label in labels:result.append(label+':;')

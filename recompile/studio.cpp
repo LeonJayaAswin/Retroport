@@ -14,7 +14,8 @@
 #include <algorithm>
 #include "export.hpp"
 
-Path source;
+Path source,profilePath;
+HWND profileButton;
 HWND label,status,exportButton,launchButton;
 Path exported;
 HFONT bodyFont,large;
@@ -28,7 +29,7 @@ Path choose(HWND h,bool output){
  wchar_t buf[4096]{};
  if(output)lstrcpynW(buf,(source.stem().wstring()+L" - Native.exe").c_str(),4096);
  OPENFILENAMEW box{sizeof(box)};box.hwndOwner=h;box.lpstrFile=buf;box.nMaxFile=4096;
- box.lpstrFilter=output?L"Windows application\0*.exe\0":L"Tetrade v1.0\0*.cue;*.bin;*.iso;*.exe\0";
+ box.lpstrFilter=output?L"Windows application\0*.exe\0":L"PS1 games\0*.cue;*.bin;*.iso;*.exe\0";
  box.lpstrDefExt=output?L"exe":nullptr;box.Flags=OFN_NOCHANGEDIR|OFN_PATHMUSTEXIST|(output?0:OFN_FILEMUSTEXIST);
  if(output?GetSaveFileNameW(&box):GetOpenFileNameW(&box))return buf;
  return {};
@@ -38,14 +39,14 @@ LRESULT CALLBACK studio(HWND h,UINT m,WPARAM w,LPARAM l){
  if(m==WM_CREATE){
   control(h,L"STATIC",L"RETROPORT     /     PLAYSTATION  1                                      WINDOWS  x64",36,28,620,26);
   control(h,L"STATIC",L"Recompile for Windows",34,70,620,60,0,large);
-  control(h,L"STATIC",L"Tetrade v1.0   /   PS1 MIPS to native x86-64\nSelect the original CUE, BIN or PS-X EXE.",36,136,610,50);
+  control(h,L"STATIC",L"Automatic profile analysis    /    MIPS to native x86-64\nChoose a PS1 CUE, BIN, ISO or PS-X EXE.",36,136,610,50);
   label=control(h,L"STATIC",L"No game selected",36,204,610,62);
   control(h,L"BUTTON",L"1    Import game",36,278,176,52,1);
   exportButton=control(h,L"BUTTON",L"2    Export EXE",228,278,180,52,2);
   launchButton=control(h,L"BUTTON",L"3    Play",424,278,180,52,3);
   EnableWindow(exportButton,FALSE);EnableWindow(launchButton,FALSE);
   status=control(h,L"STATIC",L"Native Vulkan game   /   Press F1 inside the game to bind keyboard, mouse or Xbox controls.",36,355,605,60);
-  control(h,L"STATIC",L"Arrows   Move       X   Cross       Z   Circle       Enter   Start       Space   Pause",36,425,610,45);
+  profileButton=control(h,L"BUTTON",L"View profile",36,420,160,38,4);EnableWindow(profileButton,FALSE);
   return 0;
  }
  if(m==WM_CTLCOLORSTATIC){SetTextColor((HDC)w,(HWND)l==label?RGB(101,240,202):RGB(227,230,249));SetBkMode((HDC)w,TRANSPARENT);return (LRESULT)dark;}
@@ -60,11 +61,18 @@ LRESULT CALLBACK studio(HWND h,UINT m,WPARAM w,LPARAM l){
  if(m==WM_COMMAND&&!busy){
   if(LOWORD(w)==1){
    auto p=choose(h,false);if(p.empty())return 0;
-   EnableWindow(exportButton,FALSE);EnableWindow(launchButton,FALSE);SetWindowTextW(label,L"Waiting for a supported Tetrade build");
-   inspect(p);
-   source=p;SetWindowTextW(label,(p.filename().wstring()+L"\n"+L"Verified   /   31 game routines   /   x64").c_str());
-   EnableWindow(exportButton,TRUE);EnableWindow(launchButton,FALSE);
-   SetWindowTextW(status,L"Ready. Choose a new EXE name. Your original files stay unchanged.");
+   EnableWindow(profileButton,FALSE);EnableWindow(exportButton,FALSE);EnableWindow(launchButton,FALSE);
+   SetWindowTextW(label,L"Analyzing executable and inferring services...");
+   SetWindowTextW(status,L"");UpdateWindow(h);
+   auto a=analyzeGame(p);
+   source=p;SetWindowTextA(label,a.summary.c_str());SetWindowTextA(status,a.hint.c_str());
+   EnableWindow(exportButton,a.ready);
+   if(!a.profile.empty()){
+    profilePath=self.parent_path()/"profiles"/a.profile;
+    EnableWindow(profileButton,TRUE);
+   }
+  }else if(LOWORD(w)==4){
+   ShellExecuteW(h,L"open",L"notepad.exe",(L"\""+profilePath.wstring()+L"\"").c_str(),nullptr,SW_SHOW);
   }else if(LOWORD(w)==2){
    auto p=choose(h,true);if(p.empty())return 0;
    busy=true;exported=p;EnableWindow(exportButton,FALSE);EnableWindow(launchButton,FALSE);EnableWindow(GetDlgItem(h,1),FALSE);
@@ -96,6 +104,7 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,LPWSTR,int){
  int argc;auto args=CommandLineToArgvW(GetCommandLineW(),&argc);
  bool cli=argc==4&&wstring(args[1])==L"--export";
  try{
+  if(argc==3&&wstring(args[1])==L"--analyze"){auto a=analyzeGame(fs::absolute(args[2]));return a.ready?0:2;}
   if(cli){build(fs::absolute(args[2]),fs::absolute(args[3]));return 0;}
   bodyFont=CreateFontW(-17,0,0,0,400,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");
   large=CreateFontW(-40,0,0,0,700,0,0,0,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");
