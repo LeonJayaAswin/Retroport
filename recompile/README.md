@@ -12,6 +12,14 @@ Disc playback runs an offline nearest-neighbor classifier on colored button shap
 
 Use WASD for directions, left mouse for Cross, right mouse for Circle, Shift for Square, I for Triangle, Enter for Start, Backspace for Select, Q/E for L1/R1 and Z/C for L2/R2. Xbox uses the left stick or D-pad, A/B/X/Y, Menu/View, bumpers and triggers. Mouse buttons are supported, mouse look is not.
 
+### Disc player saves and controls
+
+Choose **View > Show bottom controls** or press **F4** to toggle the optional control strip. The player remembers this per disc. Recognized in-game icons are independent of the strip.
+
+Use **Saves > Quick save** (F5 during play) to capture the game at its current position. **Load quick save** (F9) resumes it after confirmation, even after restarting RetroPort. **Load previous quick save** restores the prior snapshot. In the F1 binding editor, F5 still resets bindings. Close the editor before using the gameplay shortcuts.
+
+Use the game's Save and Load commands with memory card 1 for regular game saves. The player checks for card changes every 120 frames and writes them on exit and before quick save/load. Loading a snapshot preserves newer card data. Avoid saving or loading a snapshot while a game is writing its card. Files are stored under %LOCALAPPDATA%/RetroPort/Cards by disc ID. The .mcr file is the card, .quick is the snapshot, and .bak holds the previous version. Keep regular game saves as well, since snapshots depend on the emulator core.
+
 F1 opens the binding menu and pauses gameplay. Click a binding or select it with arrows and Enter, then press the new input. F5 restores defaults. Esc closes the menu or exits the game. F2 toggles pause. Memory cards and binding files live in %LOCALAPPDATA%/RetroPort/Cards per library ID. The core can run with built-in BIOS emulation. Some discs may need a compatible BIOS dump from your own console in %LOCALAPPDATA%/RetroPort/BIOS.
 
 Build the player with recompile/emu.ps1 and the library with recompile/studio.ps1. The latter writes RetroPortNative.exe. Install it as RetroPort.exe next to the player. Native exports continue to use the compiler separately.

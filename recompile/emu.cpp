@@ -22,6 +22,7 @@ Path source, testDir;
 string gameID;
 struct Step{int start,end,mask;};
 vector<Step> script;
+string saveTest;
 int limitFrames=1800;
 string resolveImage(){
  uint64_t kind;
@@ -66,12 +67,17 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,LPWSTR,int){
    testDir=self.parent_path()/"tests"/"compat"/source.extension().string().substr(1);
    if(n>=6){
     ifstream steps{Path(args[5])};Step step;
+    if(n>=8&&wstring(args[6])==L"--save-test"){
+     saveTest=Path(args[7]).string();
+     require(saveTest=="write"||saveTest=="read","Invalid save test");
+    }
     while(steps>>step.start>>step.end>>step.mask)script.push_back(step);
     testDir=testDir/"icons";
     if(n>=7&&wstring(args[6])==L"--model")testDir=self.parent_path()/"tests"/"compat"/gameID;
    }
+   if(!saveTest.empty())testDir=self.parent_path()/"tests"/"saves"/gameID;
    fs::create_directories(testDir);
-   logFile.open(testDir/"compat-test.log");
+   logFile.open(testDir/(saveTest.empty()?"compat-test.log":saveTest+".log"));
   }
   HANDLE lock=testing?nullptr:CreateMutexW(nullptr,FALSE,(L"Local\\RetroPortDisc-"+Path(gameID).wstring()).c_str());
   require(testing||(lock&&GetLastError()!=ERROR_ALREADY_EXISTS),"This disc is already running.");

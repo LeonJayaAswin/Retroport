@@ -1,0 +1,33 @@
+Disc C:\Users\JAYA\Downloads\Resident evil 2\Resident Evil 2 (USA) (Disc 1)\Resident Evil 2 (USA) (Disc 1).cue
+Vulkan: NVIDIA GeForce RTX 5050 Laptop GPU
+No PlayStation BIOS file found - add for better compatibility
+fps=60 audio=44100 device=1 card=131072
+Restored memory card
+0 640x480 visible=1960 hash=5198387028098449250
+PASS: F1 keyboard, mouse, RT, reset
+PASS strip=0
+119 320x240 visible=21791 hash=14778961630634456928
+119 replacements=0 xbox=1 cross=1
+239 320x240 visible=21791 hash=14778961630634456928
+239 replacements=0 xbox=1 cross=1
+359 replacements=0 xbox=1 cross=1
+479 320x240 visible=20030 hash=9542737896393589056
+479 replacements=0 xbox=1 cross=1
+599 320x240 visible=4800 hash=3943419675159125776
+599 replacements=0 xbox=1 cross=1
+719 320x240 visible=14204 hash=3787876896673252104
+719 replacements=0 xbox=1 cross=1
+PASS read RAM=5971323683852933800 card=8908849280913017826 size=4456448
+PASS damaged save rejected
+PASS read RAM=604629164325362909 card=8908849280913017826 size=4456448
+839 320x240 visible=28903 hash=17926323599820254093
+839 replacements=0 xbox=1 cross=1
+959 320x240 visible=28908 hash=8940935104845723853
+959 replacements=0 xbox=1 cross=1
+1079 320x240 visible=28897 hash=16845531747803972493
+1079 replacements=0 xbox=1 cross=1
+1199 320x240 visible=28844 hash=2373423254240643029
+1199 replacements=0 xbox=1 cross=1
+1319 320x240 visible=28840 hash=16019014015499026269
+1319 replacements=0 xbox=1 cross=1
+frames=1320 video callbacks=706 changes=10 audioFrames=970136

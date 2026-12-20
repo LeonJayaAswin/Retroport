@@ -140,7 +140,12 @@ struct Library{
   out.close();
   require(out&&MoveFileExW(tmp.c_str(),db.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH),"Could not save game library.");
  }
- void import(const Path& source,const Analysis& a){
+ void import(Path source,const Analysis& a){
+    if(!a.cue.empty()){
+     auto leaf=fs::u8path(a.cue);
+     require(leaf==leaf.filename()&&lower(leaf.extension().string())==".cue","Invalid disc reference");
+     source=source.parent_path()/leaf;
+    }
   require(!a.profile.empty()||a.ready,a.hint);
   string id=a.profile.empty()?tet:Path(a.profile).stem().string();
   require(id.size()==64&&id.find_first_not_of("0123456789abcdef")==string::npos,"Invalid profile ID.");

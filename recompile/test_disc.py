@@ -46,6 +46,42 @@ class DiscTests(unittest.TestCase):
         self.write()
         with self.track.open('r+b') as f:f.truncate(25*2352)
         with self.assertRaises(ValueError):disc.read_image(self.track)
+    def test_split_audio_disc(self):
+        audio=self.folder/'music.bin'
+        audio.write_bytes(bytes(2352*4))
+        self.cue.write_text('FILE "disc.bin" BINARY\n TRACK 01 MODE2/2352\n INDEX 01 00:00:00\n'
+                            'FILE "music.bin" BINARY\n TRACK 02 AUDIO\n INDEX 01 00:00:00\n')
+        root=disc.u32(self.blocks[16],158)
+        buf=bytearray(self.blocks[root])
+        i=0
+        while buf[i]:i+=buf[i]
+        name=b'AUDIO.DAT;1'
+        xa=34+len(name)-(len(name)%2)
+        row=bytearray(xa+14)
+        row[0]=len(row)
+        row[32]=len(name)
+        row[33:33+len(name)]=name
+        struct.pack_into('<I',row,2,len(self.blocks))
+        struct.pack_into('<I',row,10,4*2048)
+        row[xa+4:xa+8]=b'\x45\x55XA'
+        buf[i:i+len(row)]=row
+        self.blocks[root]=buf
+        self.write()
+        for src in (self.track,audio,self.cue):
+            data,_,_,meta=disc.read_image(src)
+            self.assertEqual(data,self.expected)
+            self.assertEqual(meta['cue_file'],self.cue.name)
+            self.assertEqual(meta['audio_tracks'],1)
+        buf[i+xa+4]=0x0d
+        self.write()
+        with self.assertRaisesRegex(ValueError,'Truncated disc'):disc.read_image(self.cue)
+        buf[i+xa+4]=0x45
+        self.write()
+        audio.write_bytes(bytes(2352*3))
+        with self.assertRaisesRegex(ValueError,'truncated CD audio'):disc.read_image(self.track)
+        audio.unlink()
+        with self.assertRaisesRegex(ValueError,'Missing audio'):disc.read_image(self.cue)
+
     def test_shared_loader(self):
         for i in (22,23):
             self.blocks[i]=self.blocks[i].replace(b'TEMPLATE.EXE',b'SLUS_000.00 ').replace(b'template.exe',b'slus_000.00 ')

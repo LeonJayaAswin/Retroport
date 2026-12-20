@@ -84,7 +84,7 @@ if __name__=='__main__':
                 if not p['exportable'] and p['disc'].get('boot'):
                     boot=p['disc']['boot'][:30]
                     hint=f"{boot}  /  {p['disc']['image_bytes']/1e6:.1f} MB  /  "+("Recovered local BIN" if p['disc']['cue_recovered'] else "Disc read successfully")
-                out.write_text('\n'.join([str(int(p['exportable'])),summary,hint,dest.name,p['sha256']]),encoding='ascii')
+                out.write_text('\n'.join([str(int(p['exportable'])),summary,hint,dest.name,p['sha256'],p['disc'].get('cue_file','')]),encoding='utf-8')
             else:build(Path(sys.argv[1]),Path(sys.argv[2]),log)
         except Exception:
             if sys.argv[1]=='--inspect':

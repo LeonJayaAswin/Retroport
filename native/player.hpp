@@ -61,6 +61,7 @@ Sound* sound;
 size_t audio(const int16_t* p,size_t n){sound->push(p,n);return n;}
 void sample(int16_t l,int16_t r){static int16_t buf[1024];static int i=0;buf[i++]=l;buf[i++]=r;if(i==1024){audio(buf,512);i=0;}}
 #ifdef RP_EMU
+#include "../recompile/player_save.hpp"
 vector<unsigned> picture;
 unsigned lastWidth=0,lastHeight=0;
 void poll(){}
@@ -74,7 +75,7 @@ void renderOverlay(){
  GdiFlush();
  memcpy(ui.screen,picture.data(),picture.size()*4);
  if(teach::active)teach::paint();
- else{discIcons::paint();ui.paint();}
+ else{discIcons::paint();ui.paint();playerSave::draw();playerSave::refresh=false;}
  for(size_t i=0;i<size_t(ui.W)*ui.H;i++){
   auto c=ui.screen[i];
   d.pixels[i]=0xff000000|(d.bgra?c:((c&255)<<16)|(c&0xff00)|((c>>16)&255));
@@ -153,6 +154,13 @@ void video(const void* data,unsigned w,unsigned h,size_t pitch){
 }
 LRESULT CALLBACK playProc(HWND h,UINT m,WPARAM w,LPARAM l){
 #ifdef RP_EMU
+ if(m==WM_COMMAND&&!teach::active){
+  playerSave::command(LOWORD(w));return 0;
+ }
+ if(m==WM_KEYDOWN&&!teach::active&&!keysUI::editing&&(w==VK_F4||w==VK_F5||w==VK_F9)){
+  if(!(l&(1<<30)))playerSave::command(w==VK_F4?playerSave::Strip:w==VK_F5?playerSave::Write:playerSave::Read);
+  return 0;
+ }
  bool wasTeaching=teach::active;
  if(teach::event(h,m,w,l,picture)){
   if(wasTeaching&&!teach::active&&lastWidth){
@@ -206,6 +214,9 @@ int play(Footer f){
  API(retro_set_input_poll) API(retro_set_input_state) API(retro_init) API(retro_load_game) API(retro_get_system_av_info)
  API(retro_run) API(retro_get_memory_data) API(retro_get_memory_size) API(retro_unload_game) API(retro_deinit)
  API(retro_set_controller_port_device)
+#ifdef RP_EMU
+ API(retro_serialize_size) API(retro_serialize) API(retro_unserialize)
+#endif
  #undef API
  WNDCLASSW wc{};wc.hInstance=GetModuleHandleW(nullptr);wc.lpfnWndProc=playProc;wc.lpszClassName=L"RetroPortPlayer";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);
  RegisterClassW(&wc);
@@ -217,8 +228,12 @@ int play(Footer f){
 #else
  RECT rect{0,0,height*4/3,height};
 #endif
- AdjustWindowRect(&rect,style,FALSE);
- window=CreateWindowW(wc.lpszClassName,(self.stem().wstring()+L"   |   RetroPort    -    Space pauses   /   Esc exits").c_str(),style,CW_USEDEFAULT,CW_USEDEFAULT,rect.right-rect.left,rect.bottom-rect.top,nullptr,nullptr,wc.hInstance,nullptr);
+ HMENU bar=nullptr;
+#ifdef RP_EMU
+ bar=playerSave::create();
+#endif
+ AdjustWindowRect(&rect,style,bar!=nullptr);
+ window=CreateWindowW(wc.lpszClassName,(self.stem().wstring()+L"   |   RetroPort    -    Space pauses   /   Esc exits").c_str(),style,CW_USEDEFAULT,CW_USEDEFAULT,rect.right-rect.left,rect.bottom-rect.top,nullptr,bar,wc.hInstance,nullptr);
  require(window,"Cannot open player window.");ShowWindow(window,SW_SHOW);
  Display screen;display=&screen;screen.init(window);
 #ifdef RP_EMU
@@ -242,10 +257,27 @@ int play(Footer f){
   ifstream file(card,ios::binary);require(bool(file.read(mem,len)),"Cannot read existing memory card.");
   if(testing)logFile<<"Restored memory card"<<endl;
  }
+#ifdef RP_EMU
+ playerSave::State state{saves/(gameID+".quick"),"RPQS1:"+gameID,retro_serialize_size(),retro_serialize,retro_unserialize};
+ vector<char> persisted;
+ if(mem&&len&&fs::exists(card))persisted.assign(mem,mem+len);
+ auto ramHash=[&]{
+  auto n=retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM);
+  auto data=retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
+  require(n&&data,"No system RAM for verification");
+  return playerSave::fingerprint(data,n);
+ };
+#endif
  auto save=[&]{
   if(!mem||!len)return;
+#ifdef RP_EMU
+  if(persisted.size()==len&&!memcmp(mem,persisted.data(),len))return;
+  playerSave::commit(card,mem,len);
+  persisted.assign(mem,mem+len);
+#else
   auto tmp=card;tmp+=L".new";ofstream out(tmp,ios::binary);out.write(mem,len);out.close();
   require(out&&MoveFileExW(tmp.c_str(),card.c_str(),MOVEFILE_REPLACE_EXISTING),"Cannot save memory card.");
+#endif
  };
  using Clock=chrono::steady_clock;
  auto next=Clock::now();auto step=chrono::microseconds(int(1000000/max(1.0,av.timing.fps)));
@@ -255,6 +287,61 @@ int play(Footer f){
   if(quit)break;
 #ifdef RP_EMU
   if(!keysUI::running)break;
+  if(!saveTest.empty()){
+   if(frame==60){
+    if(saveTest=="write"){
+     if(!playerSave::strip)SendMessageW(window,WM_KEYDOWN,VK_F4,0);
+     require(playerSave::strip,"Strip enable failed");
+    }else{
+     require(playerSave::strip,"Strip preference was lost");
+     SendMessageW(window,WM_COMMAND,playerSave::Strip,0);
+     require(!playerSave::strip,"Strip disable failed");
+    }
+    logFile<<"PASS strip="<<playerSave::strip<<endl;
+   }
+   if(saveTest=="write"&&frame==3500)SendMessageW(window,WM_COMMAND,playerSave::Write,0);
+   if(saveTest=="write"&&frame==3800)SendMessageW(window,WM_KEYDOWN,VK_F5,0);
+   if(saveTest=="write"&&frame==3900){
+    // Only the isolated test card is touched. Simulate a subsequent card write.
+    require(mem&&len==131072,"Unexpected test card size");
+    mem[len-1]^=0x55;
+    logFile<<"Newer card="<<playerSave::fingerprint(mem,len)<<endl;
+   }
+   if(saveTest=="read"&&frame==720)SendMessageW(window,WM_COMMAND,playerSave::Previous,0);
+   if(saveTest=="read"&&frame==780)SendMessageW(window,WM_KEYDOWN,VK_F9,0);
+  }
+  if(playerSave::request){
+   int action=playerSave::request;playerSave::request=0;
+   bool writing=action==playerSave::Write;
+   if(!writing&&!testing&&MessageBoxW(window,L"Resume the saved position? Unsaved gameplay will be lost. Your memory card will be kept.",L"Load quick save",MB_YESNO|MB_DEFBUTTON2)!=IDYES)continue;
+   try{
+    save();
+    if(writing)state.write();
+    else{
+     state.read(action==playerSave::Previous,mem,len);
+     if(snd.h)waveOutReset(snd.h);
+     paused=false;keysUI::editing=keysUI::capture=false;
+     memset(keysUI::down,0,sizeof keysUI::down);memset(keysUI::tap,0,sizeof keysUI::tap);
+    }
+    if(saveTest=="read"&&action==playerSave::Read){
+     auto probe=state;
+     probe.file=testDir/"damaged-test.quick";
+     auto data=state.capture();data.resize(state.size+state.identity.size()+8,0);
+     copy(state.identity.begin(),state.identity.end(),data.begin()+state.size);
+     playerSave::commit(probe.file,data.data(),data.size());
+     auto hash=ramHash();bool rejected=false;
+     try{probe.read(false,mem,len);}catch(const runtime_error&){rejected=true;}
+     require(rejected&&hash==ramHash(),"Corrupt save not rejected safely");
+     logFile<<"PASS damaged save rejected"<<endl;
+    }
+    playerSave::report(writing?"Quick save complete":"Quick save loaded");
+    if(testing)logFile<<"PASS "<<(writing?"write":"read")<<" RAM="<<ramHash()<<" card="<<playerSave::fingerprint(mem,len)<<" size="<<state.size<<endl;
+   }catch(exception& e){
+    if(testing)throw;
+    MessageBoxA(window,e.what(),"RetroPort saves",MB_ICONERROR);
+   }
+   next=Clock::now();
+  }
   if(testing)require(!teach::active,"Test left teach mode open");
   if(teach::active){renderOverlay();Sleep(16);next=Clock::now();continue;}
   if(!testing&&!keysUI::focused){Sleep(25);next=Clock::now();continue;}
@@ -306,7 +393,7 @@ int play(Footer f){
 #endif
   retro_run();
 #ifdef RP_EMU
-  if(!testing&&oldShown==shown&&!discIcons::hits.empty())renderOverlay();
+  if(!testing&&oldShown==shown&&(playerSave::refresh||!playerSave::notice.empty()||!discIcons::hits.empty()))renderOverlay();
   if(testing&&!script.empty()&&frame%120==119){
    renderOverlay();
    logFile<<frame<<" replacements="<<discIcons::hits.size()<<" xbox="<<keysUI::xbox<<" cross="<<keysUI::keys[0]<<endl;
@@ -318,7 +405,13 @@ int play(Footer f){
   }
 #endif
   frame++;
+  #ifdef RP_EMU
+  if(frame%120==0){
+   try{save();}catch(exception& e){if(testing)throw;playerSave::report(e.what());}
+  }
+#else
   if(frame%900==0)save();
+#endif
 #ifdef RP_EMU
   if(testing){if(frame>=limitFrames)break;continue;}
 #else
