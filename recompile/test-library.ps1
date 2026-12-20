@@ -4,6 +4,7 @@ Add-Type @'
 using System;
 using System.Runtime.InteropServices;
 public class StudioCheck {
+ [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr w);
  [DllImport("user32.dll",EntryPoint="SendMessageW",CharSet=CharSet.Unicode)] static extern IntPtr Read(IntPtr w,int m,IntPtr n,System.Text.StringBuilder s);
  public static string Caption(IntPtr h,int id){var sb=new System.Text.StringBuilder(4096); Read(GetDlgItem(h,id),13,(IntPtr)4096,sb); return sb.ToString();}
  [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr w,int id);
@@ -35,42 +36,58 @@ function Wait-Ready($h){
  throw "Play did not become available"
 }
 function Open-Studio{
- $p=Start-Process ./RetroPort.exe -PassThru
+ $p=Start-Process $exe -PassThru
  Start-Sleep -Milliseconds 1100
  $p.Refresh()
  if(!$p.MainWindowHandle){throw 'Missing window'}
  return $p
 }
+
+function Import-Disc($h){
+ [StudioCheck]::Click($h,1)
+ Start-Sleep -Milliseconds 1200
+ $popup=[StudioCheck]::GetLastActivePopup($h)
+ if(!$popup -or $popup -eq $h){throw 'No import dialog'}
+ if(![StudioCheck]::SetName($popup,$cue)){throw 'Missing filename field'}
+ [StudioCheck]::Click($popup,1)
+ Start-Sleep -Milliseconds 800
+}
+function Remove-TestEntry($h,$answer){
+ [StudioCheck]::Click($h,15)
+ Start-Sleep -Milliseconds 500
+ $popup=[StudioCheck]::GetLastActivePopup($h)
+ if(!$popup -or $popup -eq $h){throw 'No delete confirmation'}
+ [StudioCheck]::Click($popup,$answer)
+ Start-Sleep -Milliseconds 500
+}
+$dir=Join-Path $pwd ("tests\library-"+[Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $dir | Out-Null
+$exe=Join-Path $dir 'RetroPort.exe'
+Copy-Item RetroPortNative.exe $exe
+$cue=(Resolve-Path games/Tetrade/TETRADE_PSX.cue).Path
+$hash=(Get-FileHash $cue).Hash
+$target=Join-Path $dir 'exports\Tetrade\Tetrade.exe'
 $p=Open-Studio
 try{
  $h=$p.MainWindowHandle
- [StudioCheck]::Click($h,11)
- Start-Sleep -Milliseconds 200
- [StudioCheck]::Click($h,20)
- Start-Sleep -Milliseconds 200
- $original=[StudioCheck]::Caption($h,20)
- [StudioCheck]::Click($h,10)
- Start-Sleep -Milliseconds 200
- foreach($n in 1,2){
-  [StudioCheck]::Click($h,$n)
-  Start-Sleep -Milliseconds 1400
-  $popup=[StudioCheck]::GetLastActivePopup($h)
-  if(!$popup -or $popup -eq $h){throw "Dialog $n missing"}
-  if($n -eq 1 -and ![StudioCheck]::SetName($popup,(Resolve-Path games/template.cue).Path)){throw 'No input'}
-  [StudioCheck]::Click($popup,1)
-  Start-Sleep -Milliseconds 1100
-  Wait-Ready $h
-  $active=[StudioCheck]::Caption($h,20)
-  if($n -eq 1 -and $active -ne $original){throw "Did not restore Pong: $active / $original"}
-  if($n -eq 2 -and ($active -eq $original -or !(Test-Path -LiteralPath $active))){throw "New export not found: $active"}
-  Write-Output "Selected $active"
- }
+ Import-Disc $h
+ if(![StudioCheck]::IsWindowEnabled([StudioCheck]::GetDlgItem($h,2))){throw 'Export not available'}
+ [StudioCheck]::Click($h,2)
+ Wait-Ready $h
+ $stamp=(Get-Item $target).LastWriteTimeUtc
+ Remove-TestEntry $h 7
+ if(![StudioCheck]::IsWindowVisible([StudioCheck]::GetDlgItem($h,3))){throw 'Cancel removed game'}
+ Remove-TestEntry $h 6
+ if([StudioCheck]::IsWindowVisible([StudioCheck]::GetDlgItem($h,10))){throw 'Entry was not removed'}
 }finally{$p.CloseMainWindow()|Out-Null;$p.WaitForExit(3000)|Out-Null}
 $p=Open-Studio
 try{
  $h=$p.MainWindowHandle
- if([StudioCheck]::Caption($h,20) -ne $active -or [StudioCheck]::Caption($h,21) -ne $original){throw 'Builds did not persist'}
- if([StudioCheck]::Caption($h,11) -ne 'PSX Pong'){throw 'Game did not persist'}
- Write-Output 'PASS: reimport matched earlier export, new export registered and selection restored'
- [StudioCheck]::Click($h,10);Start-Sleep -Milliseconds 300
+ if([StudioCheck]::IsWindowVisible([StudioCheck]::GetDlgItem($h,10))){throw 'Deleted entry reappeared'}
+ Import-Disc $h
+ Wait-Ready $h
+ if([StudioCheck]::IsWindowVisible([StudioCheck]::GetDlgItem($h,2))){throw 'Unnecessary export available'}
+ if((Get-Item $target).LastWriteTimeUtc -ne $stamp -or (Get-FileHash $cue).Hash -ne $hash){throw 'Files changed'}
+ if(@(Get-ChildItem "$dir/exports" -Filter *.exe -Recurse).Count -ne 1){throw 'Duplicate export'}
+ "PASS: one-click export, cancel, delete, restart, reimport, reuse. Test folder $dir"
 }finally{$p.CloseMainWindow()|Out-Null;$p.WaitForExit(3000)|Out-Null}

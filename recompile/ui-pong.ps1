@@ -38,7 +38,7 @@ try{
   Start-Sleep -Milliseconds 1300
   $popup=[StudioCheck]::GetLastActivePopup($h)
   if(!$popup -or $popup -eq $h){throw "Dialog $n missing"}
-  $name=if($n -eq 1){"$pwd/games/template.cue"}else{$target}
+  $name=if($n -eq 1){"$pwd/games/Pong/template.cue"}else{$target}
   if($n -eq 1 -and ![StudioCheck]::SetName($popup,$name.Replace('/','\'))){throw "No filename control in dialog $n"}
   [StudioCheck]::Click($popup,1)
   Start-Sleep -Milliseconds 1200

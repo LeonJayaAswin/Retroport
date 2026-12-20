@@ -34,7 +34,20 @@ void host_display(){host_present();}
 void checkPong(){
  auto key=[](int k){SendMessageW(window,WM_KEYDOWN,k,0);SendMessageW(window,WM_KEYUP,k,0);};
  if(frame==0){
-  key(VK_F1);key(VK_RETURN);
+  key(VK_F1);
+  XINPUT_GAMEPAD testPad{};
+  testPad.bLeftTrigger=255;testPad.bRightTrigger=255;
+  if(padButtons(testPad)!=3072)throw runtime_error("Trigger mapping");
+  auto padTap=[](U mask){simPad=mask;input();simPad=0;input();};
+  padTap(8);padTap(4096);padTap(2048);settings(false);
+  if(pads[0]!=2048||padName(pads[0])!="RT"||!xbox)throw runtime_error("Controller capture");
+  padTap(8192);
+  if(editing)throw runtime_error("Xbox menu close");
+  key(VK_F1);
+  SendMessageW(window,WM_LBUTTONDOWN,0,MAKELPARAM(overlay.W/2+30,(overlay.H-500)/2+103));
+  SendMessageW(window,WM_LBUTTONUP,0,0);
+  if(!capture||padColumn)throw runtime_error("Click binding");
+  report<<"PASS: mouse selection, controller navigation, LT/RT mapping and saved RT prompt"<<endl;
   SendMessageW(window,WM_LBUTTONDOWN,0,0);SendMessageW(window,WM_LBUTTONUP,0,0);
   key(VK_RIGHT);key(VK_RETURN);simPad=4096;input();simPad=0;input();
   key(VK_ESCAPE);settings(false);

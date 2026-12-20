@@ -29,7 +29,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await page.getByText('Solar Catch',{exact:true}).first().click()
  await page.click('#launch');await page.waitForFunction(()=>document.querySelector('#prompt').textContent.includes('Space'))
  await page.click('#close')
- const buffer=fs.readFileSync('games/Neon Drift.exe')
+ const buffer=fs.readFileSync('tests/web-games/Neon Drift.exe')
  buffer.fill(0,2048)
  ;[0x3c011f80,0x24020003,0xac222008,0xac202004,0x08004000,0].forEach((w,i)=>buffer.writeUInt32LE(w,2048+4*i))
  await page.setInputFiles('#file',{name:'third.exe',mimeType:'application/octet-stream',buffer})

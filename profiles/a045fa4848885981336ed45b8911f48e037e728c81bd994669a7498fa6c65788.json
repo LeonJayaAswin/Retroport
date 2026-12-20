@@ -1,4 +1,24 @@
 {
+  "disc": {
+    "image_bytes": 2857680,
+    "track": "hellocpp.bin",
+    "cue_recovered": false,
+    "boot": "TEMPLATE.EXE",
+    "boot_sector": 24,
+    "boot_bytes": 45056,
+    "sector_bytes": 2352,
+    "root_files": {
+      "EXPORT.BIN": 3870,
+      "NPC.SMD": 1260,
+      "PLAY.SMD": 1260,
+      "QUEST.SMD": 1348,
+      "RING.TIM": 66080,
+      "SKY.TIM": 66080,
+      "TILES.TIM": 66080,
+      "VAPOUR.TIM": 82464
+    },
+    "volume": "PSN00BSDK_TEMPLATE"
+  },
   "sha256": "a045fa4848885981336ed45b8911f48e037e728c81bd994669a7498fa6c65788",
   "entry": "0x8001844c",
   "load": "0x80010000",

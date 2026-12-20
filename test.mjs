@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {analyze,render,tim} from './core.mjs'
-const game=name=>readFileSync('games/'+name+'.exe')
+const game=name=>readFileSync('tests/web-games/'+name+'.exe')
 function program(...words){
  const bytes=game('Neon Drift')
  bytes.fill(0,2048)

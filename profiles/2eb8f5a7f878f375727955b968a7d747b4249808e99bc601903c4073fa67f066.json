@@ -1,0 +1,42 @@
+{
+  "disc": {
+    "image_bytes": 65536,
+    "track": "fixture.iso",
+    "cue_recovered": false,
+    "track_start": 0,
+    "sector_skip": 0,
+    "boot": "PSX.EXE",
+    "boot_sector": 19,
+    "boot_bytes": 4096,
+    "sector_bytes": 2048,
+    "root_files": {},
+    "volume": "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "image_sha256": "2eb8f5a7f878f375727955b968a7d747b4249808e99bc601903c4073fa67f066"
+  },
+  "sha256": "fd5e1c608d35af4727daff2e040eb92475e372dc971460e15b9ff9047ff2d537",
+  "entry": "0x80018000",
+  "load": "0x80018000",
+  "size": 2048,
+  "model": "opcode n-gram nearest neighbor",
+  "functions": {
+    "52": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.place_piece",
+      "similarity": 0.50348,
+      "margin": 0.02689,
+      "verified": false
+    }
+  },
+  "prompts": [],
+  "disc_assets": [],
+  "exportable": true,
+  "adapter": "Static MIPS",
+  "blockers": [],
+  "hooks": {},
+  "instructions": 13,
+  "services": [
+    1,
+    2
+  ],
+  "library_id": "2eb8f5a7f878f375727955b968a7d747b4249808e99bc601903c4073fa67f066"
+}

@@ -1,24 +1,40 @@
 # RetroPort Native for Windows
 
-Open RetroPort.exe from this workspace and choose **Import game**. Select games/template.cue to try PSX Pong or games/TETRADE_PSX.cue to try Tetrade. The new **View profile** button opens the analysis JSON. Ready builds can be exported to a new Windows EXE. Blocked builds list missing capabilities without launching an emulator. Keep the recompile and tools folders beside the app. The standalone game EXEs can be moved independently.
+Open RetroPort.exe from this workspace and choose **Import game**. Select games/Pong/template.cue to try PSX Pong or games/Tetrade/TETRADE_PSX.cue to try Tetrade. The new **View profile** button opens the analysis JSON. Ready builds can be exported to a new Windows EXE. Games without a native adapter can use Play disc. Keep the recompile and tools folders beside the app. The standalone game EXEs can be moved independently.
+
+## Play an original disc
+
+Select a linked game without a native adapter and choose **Play disc**. RetroPortPlayer.exe opens the original image using the included PCSX-ReARMed core and Vulkan. Keep native/pcsx_rearmed_libretro.dll and native/PCSX-COPYING.txt with the application. No disc export or additional game copy is needed. Keep your original files in place. Disc playback uses the full 4:3 image. For Silent Hill NTSC (ESP), open Opciones > Configurar controles to see the active bindings in place of recognized PS1 graphics. The player matches the 320x240 button sprites at render time. Unrecognized artwork and the original files remain unchanged. See tests/check_icons.py for regression checks.
+
+Use WASD for directions, left mouse for Cross, right mouse for Circle, Shift for Square, I for Triangle, Enter for Start, Backspace for Select, Q/E for L1/R1 and Z/C for L2/R2. Xbox uses the left stick or D-pad, A/B/X/Y, Menu/View, bumpers and triggers. Mouse buttons are supported, mouse look is not.
+
+F1 opens the binding menu and pauses gameplay. Click a binding or select it with arrows and Enter, then press the new input. F5 restores defaults. Esc closes the menu or exits the game. F2 toggles pause. Memory cards and binding files live in %LOCALAPPDATA%/RetroPort/Cards per library ID. The core can run with built-in BIOS emulation. Some discs may need a compatible BIOS dump from your own console in %LOCALAPPDATA%/RetroPort/BIOS.
+
+Build the player with recompile/emu.ps1 and the library with recompile/studio.ps1. The latter writes RetroPortNative.exe. Install it as RetroPort.exe next to the player. Native exports continue to use the compiler separately.
 
 ## Game library
 
-Select a game on the left and a build on the right. Play launches the selected EXE, and Open folder highlights it in Explorer. Use the arrows to page through longer lists. Drop a PS1 file on the window or press Ctrl+O to import. Reimporting the same game matches the PS1 payload fingerprint, even when its filename has changed.
+Select a game on the left. Choose **Export EXE** once, then **Play** whenever you want. The app keeps a single Windows game per PS1 payload and reuses that EXE on repeat imports. **Open folder** shows the selected Windows game or its source if you haven't exported yet. Drop a PS1 file onto the window or press Ctrl+O to import.
 
-The library remembers imports, new exports, paths and selection under %LOCALAPPDATA%\RetroPort\library-*.txt for this installation folder. Known older builds are matched using recompile/existing.txt. Arbitrary EXEs elsewhere on the PC are not scanned. A missing or modified EXE stays listed with playback disabled. Import the source again if it moved, then use Export EXE to create a fresh build. F1 opens the controls in supported games.
+**Delete game** asks for confirmation and removes the entry from the library. Files, controls and saved data stay on disk. Reimport the original CUE or BIN to restore the entry. If you want to free disk space, use **Open folder** to locate the Windows EXE before removing the entry. Keep your original BIN and CUE together.
+
+Each supplied disc has a folder under games. Each Windows game has a folder under exports. External imports remain in their original location. Test captures, maps and web fixtures live under tests. The library index is stored under %LOCALAPPDATA%\\RetroPort and is specific to this installation folder. RetroPort checks the fingerprint of a Windows game before launching it.
+
+## Native homebrew
+
+Fresh exports use embedded data streams. See the [homebrew compiler guide](services/README.md) for supported MIPS instructions, service mappings, limits and tests.
 
 ## Compatibility
 
 | Game | Windows output | Controls |
 |---|---|---|
 | [PSX Pong](https://github.com/martpalder/psx-pong) | exports/Pong/Pong.exe | Up and Down move your paddle. Press F1 to bind keys, mouse buttons or Xbox controls. The opponent is computer controlled. |
-| [Tetrade v1.0](https://github.com/Logan-Campbell/Tetrade) | exports/Regression/Tetrade.exe | See below. |
-| [MyFate](https://github.com/wildmonkeydan/MyFate) | Analysis only | The current engine lacks model rendering, disc asset loading and a verified adapter. |
+| [Tetrade v1.0](https://github.com/Logan-Campbell/Tetrade) | exports/Tetrade/Tetrade.exe | See below. |
+| [MyFate](https://github.com/wildmonkeydan/MyFate) | Analysis only | The current engine lacks model rendering and a verified adapter for its disc and graphics calls. |
 
 ## How automatic profiles work
 
-The analyzer reads an unpacked PS-X EXE or searches BIN/ISO images for the first such executable. CUE input uses the first local binary track. It does not resolve every disc layout, compressed executable, overlay or BIOS dependency. Direct call destinations are candidates, including potential false positives from data. Scanning is bounded to the first 256 KiB of code and a subset of call targets. Each report under profiles is named by payload SHA-256.
+The analyzer reads a standalone PS-X EXE or resolves the boot target in SYSTEM.CNF from the ISO 9660 filesystem of a BIN/ISO image. It supports 2048, 2336 and raw 2352-byte Mode 1 and Mode 2 data sectors. CUE input selects a local data track and applies INDEX 01. A stale path in a single-file sheet can resolve to a same-stem sibling BIN. Original files are never rewritten. It does not resolve every disc layout, compressed executable, overlay or BIOS dependency. Direct call destinations are candidates, including potential false positives from data. Scanning is bounded to the first 256 KiB of code and a subset of call targets. Reports use the executable payload fingerprint, or the data track fingerprint for unported titles with serial-number boot names. Analysis only means the image was read but there is no validated native export. Run python recompile/test_disc.py to check disc handling.
 
 A local nearest-neighbor model uses register and opcode n-grams from 61 labeled Tetrade and Pong function windows. A nearest example is a hypothesis. A similarity score is not a probability. Unseen functions can share prologues. The compiler requires a supported game loop and checks service signatures independently. Pong uses the generated service table and translates the original game loop including movement, opponent logic, collisions and scoring. Supported variants include relocated host services and constrained changes to ball speed. Tetrade uses reviewed offsets and allows bounded title prompt variations. New engines still require developer work.
 
@@ -29,15 +45,15 @@ During export the tool finds prompt strings, checks the nearby controller mask w
 Run from the workspace root in PowerShell. Python and the included compiler are required for profile generation and recompilation.
 
 - `python recompile/profiles.py --train` rebuilds the model from the two game builds and Pong developer map.
-- `python recompile/profiles.py games/template.cue games/TETRADE_PSX.cue games/hellocpp.cue` prints adapter and compatibility results.
+- `python recompile/profiles.py games/Pong/template.cue games/Tetrade/TETRADE_PSX.cue games/MyFate/hellocpp.cue` prints adapter and compatibility results.
 - `python recompile/test_profiles.py -v` checks inference, relocated calls, altered and damaged inputs, prompt-to-mask mapping, MyFate classification, and the native Pong test results.
 - `Start-Process ./exports/Pong/Pong.exe -ArgumentList '--test' -Wait` validates paddle movement, points, keyboard, mouse and simulated Xbox. Each game writes test artifacts beside its EXE. Keep test games in separate directories.
-- `./recompile/test-library.ps1` tests reimport, export and startup selection using the supplied Pong builds. It creates a new Windows EXE and adds it to the library.
+- `./recompile/test-library.ps1` uses an isolated test folder to check export, delete confirmation, persistence and reuse.
 - Rebuild the studio with `./recompile/studio.ps1`, then copy RetroPortNative.exe to RetroPort.exe. The cached portable template supports only original Tetrade away from the full workspace.
 
 ## Tetrade v1.0
 
-Open RetroPort.exe, import games/TETRADE_PSX.cue, choose Export EXE and pick an unused name. Wait for the Play button. The original BIN must be next to the CUE. The standalone result is also ready in exports/Tetrade.exe. Windows x64 and a working Vulkan driver are required. No PS1 firmware, emulator, Node.js, Python or compiler is needed to play.
+Open RetroPort.exe, import games/Tetrade/TETRADE_PSX.cue, choose Export EXE if needed. Wait for the Play button. The original BIN must be next to the CUE. The standalone result is also ready in exports/Tetrade/Tetrade.exe. Windows x64 and a working Vulkan driver are required. No PS1 firmware, emulator, Node.js, Python or compiler is needed to play.
 
 ## Playing and binding
 
@@ -68,8 +84,8 @@ The original profile matches the 634880-byte Tetrade v1.0 PS-X EXE payload by SH
 
 From the project root use PowerShell. Run ./recompile/build.ps1 to regenerate the game and portable template, then ./recompile/studio.ps1 to produce RetroPortNative.exe. The default RetroPort.exe is a copy of this new front end. recompile/game.inc is the inspectable generated C++.
 
-- Start-Process ./RetroPort.exe -ArgumentList '--export games/TETRADE_PSX.cue exports/Fresh.exe' -Wait
-- Start-Process ./exports/Tetrade.exe -ArgumentList '--test' -Wait
+- Start-Process ./RetroPort.exe -ArgumentList '--export games/Tetrade/TETRADE_PSX.cue exports/Tetrade/Tetrade.exe' -Wait
+- Start-Process ./exports/Tetrade/Tetrade.exe -ArgumentList '--test' -Wait
 - python recompile/verify.py
 
 The game test writes native-test.log, test-keys.ini and native-*.bmp beside the game. It uses isolated settings, synthetic Windows input and simulated Xbox button masks. It verifies remapping, menu navigation, Marathon score, audio data and Vulkan presentation. The final run ended at frame index 599 with score 88. A physical Xbox controller, subjective audio quality, two-player gameplay and other machines have not been independently verified.

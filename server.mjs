@@ -14,7 +14,7 @@ const hardware=Promise.all([
  probe('nvidia-smi',['--query-gpu=name,memory.total','--format=csv,noheader']),
  process.platform==='win32'?probe('powershell.exe',['-NoProfile','-Command','(Get-CimInstance Win32_Processor | Measure-Object NumberOfCores -Sum).Sum']):probe('sh',['-c','lscpu -p=SOCKET,CORE | grep -v "^#" | sort -u | wc -l'])
 ]).then(([gpu,cores])=>({...pc,gpu,cores:Number(cores)||null}))
-const assets=new Map(['index.html','style.css','app.mjs','core.mjs','games/Neon Drift.exe','games/Solar Catch.exe'].map(f=>['/'+encodeURI(f),f]))
+const assets=new Map(['index.html','style.css','app.mjs','core.mjs','tests/web-games/Neon Drift.exe','tests/web-games/Solar Catch.exe'].map(f=>['/'+encodeURI(f),f]))
 http.createServer(async(req,res)=>{
  const json=data=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(data))}
  try{

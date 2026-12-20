@@ -1,4 +1,17 @@
 {
+  "disc": {
+    "image_bytes": 2490768,
+    "track": "template.bin",
+    "cue_recovered": false,
+    "track_start": 0,
+    "sector_skip": 24,
+    "boot": "TEMPLATE.EXE",
+    "boot_sector": 24,
+    "boot_bytes": 22528,
+    "sector_bytes": 2352,
+    "root_files": {},
+    "volume": "PSN00BSDK_TEMPLATE"
+  },
   "sha256": "c596323f816041779a9c53754e869237b9a75e21f623ec5037a3e8e4dda330b7",
   "entry": "0x80012484",
   "load": "0x80010000",
@@ -460,5 +473,6 @@
   "controls": [
     "Up",
     "Down"
-  ]
+  ],
+  "library_id": "c596323f816041779a9c53754e869237b9a75e21f623ec5037a3e8e4dda330b7"
 }

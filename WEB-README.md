@@ -34,7 +34,7 @@ The frame rate controls simulation speed. Gameplay speed may drop on slow displa
 ## Develop and verify
 
 - Run `python build.py` to rebuild both games. Change the Python assembler inputs or write your own program targeting the ports above.
-- Run `node inspect.mjs "games/Neon Drift.exe"` for machine-readable analysis. Exit codes are 0 for first frame verified, 1 for compatibility issues and 2 for invalid input.
+- Run `node inspect.mjs "tests/web-games/Neon Drift.exe"` for machine-readable analysis. Exit codes are 0 for first frame verified, 1 for compatibility issues and 2 for invalid input.
 - Run `node --test test.mjs` for deterministic engine checks.
 - Browser regression requires Playwright and Edge. Start the server with PORT set to 4174, then run `node browser.cjs` with Playwright on the Node module path. This writes studio.png and uses a temporary browser profile.
 - Windows verification on Node 24 passed nine tests including 20000 combined game frames. Headless Edge verified saved keyboard input, canvas movement, both games, JSON export, an independent generated build, simulated gamepad prompts, removal, rejected code and TIM to PNG. The final short sample measured 56 FPS and 0.164 ms average translated execution per frame. Physical controllers, Linux and live model output remain unverified.

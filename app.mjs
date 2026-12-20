@@ -209,7 +209,7 @@ $('close').onclick=()=>dialog.close()
 hardware={...await info,renderer:ext&&gl.getParameter(ext.UNMASKED_RENDERER_WEBGL),display:screen.width+' × '+screen.height,api:gl?'Canvas 2D · WebGL 2 available':'Canvas 2D'}
 showHardware()
 for(const [name,help] of [['Neon Drift','Dodge the red blocks. Survive as many waves as you can.'],['Solar Catch','Catch the gold cells before they slip past your ship.']]){
- const r=await fetch('/games/'+name+'.exe')
+ const r=await fetch('/tests/web-games/'+name+'.exe')
  await add({name,help,bytes:new Uint8Array(await r.arrayBuffer())})
 }
 select(library[0])

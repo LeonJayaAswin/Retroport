@@ -53,7 +53,7 @@ bool toolchain(){
  auto dir=self.parent_path();
  return fs::exists(dir/"recompile"/"rebuild.py")&&fs::exists(dir/"tools"/"llvm-mingw-20261215-ucrt-x86_64"/"bin"/"clang++.exe");
 }
-struct Analysis{bool ready=false;string summary,hint,profile;};
+struct Analysis{bool ready=false;string summary,hint,profile,payload;};
 Analysis analyzeGame(Path source){
  if(!toolchain()){
   inspect(source);return {true,"Tetrade / offline profile","Portable build uses cached native code.",""};
@@ -68,7 +68,7 @@ Analysis analyzeGame(Path source){
  }
  WaitForSingleObject(pi.hProcess,INFINITE);CloseHandle(pi.hThread);CloseHandle(pi.hProcess);
  ifstream stream{Path(path)};Analysis result;string state;
- getline(stream,state);getline(stream,result.summary);getline(stream,result.hint);getline(stream,result.profile);
+ getline(stream,state);getline(stream,result.summary);getline(stream,result.hint);getline(stream,result.profile);getline(stream,result.payload);
  stream.close();DeleteFileW(path);
  require(!result.summary.empty(),"Analysis failed. Check recompile/build.log.");
  result.ready=state=="1";return result;

@@ -60,6 +60,27 @@ struct Sound{
 Sound* sound;
 size_t audio(const int16_t* p,size_t n){sound->push(p,n);return n;}
 void sample(int16_t l,int16_t r){static int16_t buf[1024];static int i=0;buf[i++]=l;buf[i++]=r;if(i==1024){audio(buf,512);i=0;}}
+#ifdef RP_EMU
+vector<unsigned> picture;
+void poll(){}
+int16_t input(unsigned port,unsigned device,unsigned,unsigned id){
+ if(port||device!=RETRO_DEVICE_JOYPAD||id>=14)return 0;
+ return !!(keysUI::current[0]&(1u<<id));
+}
+void renderOverlay(){
+ auto& d=*display;
+ auto& ui=keysUI::overlay;
+ GdiFlush();
+ memcpy(ui.screen,picture.data(),picture.size()*4);
+ discIcons::paint();
+ ui.paint();
+ for(size_t i=0;i<size_t(ui.W)*ui.H;i++){
+  auto c=ui.screen[i];
+  d.pixels[i]=0xff000000|(d.bgra?c:((c&255)<<16)|(c&0xff00)|((c>>16)&255));
+ }
+ d.present();
+}
+#else
 XINPUT_STATE pad{};
 void poll(){if(XInputGetState(0,&pad)!=ERROR_SUCCESS)pad={};}
 int16_t input(unsigned port,unsigned device,unsigned,unsigned id){
@@ -74,10 +95,12 @@ int16_t input(unsigned port,unsigned device,unsigned,unsigned id){
  (id==12&&g.bLeftTrigger>80)||(id==13&&g.bRightTrigger>80)||
  (id==4&&g.sThumbLY>16000)||(id==5&&g.sThumbLY< -16000)||(id==6&&g.sThumbLX< -16000)||(id==7&&g.sThumbLX>16000);
 }
+#endif
 void video(const void* data,unsigned w,unsigned h,size_t pitch){
  if(!data||!w||!h||quit)return;
  try{
   auto& d=*display;auto [W,H]=d.extent;
+
   for(unsigned y=0;y<H;y++){
    auto row=(const uint8_t*)data+size_t(y*h/H)*pitch;
    for(unsigned x=0;x<W;x++){
@@ -88,11 +111,22 @@ void video(const void* data,unsigned w,unsigned h,size_t pitch){
      if(pixelType==RETRO_PIXEL_FORMAT_RGB565)c=((b&0xf800)<<8)|((b&0x7e0)<<5)|((b&31)<<3);
      else c=((b&0x7c00)<<9)|((b&0x3e0)<<6)|((b&31)<<3);
     }
+#ifdef RP_EMU
+    picture[y*W+x]=c|0xff000000u;
+#else
     if(!d.bgra)c=(c&0xff00)|((c&255)<<16)|((c>>16)&255);
     d.pixels[y*W+x]=c|0xff000000u;
+#endif
    }
   }
-  d.present();shown++;
+#ifdef RP_EMU
+  discIcons::detect(picture,W,H,w,h);
+  if(testing&&frame%120!=119&&shown) {shown++;return;}
+  renderOverlay();
+#else
+  d.present();
+#endif
+  shown++;
   if(testing){
    uint64_t hash=0;unsigned lit=0;
    for(unsigned i=0;i<W*H;i+=23){hash=hash*31+d.pixels[i];lit+=(d.pixels[i]&0xffffff)!=0;}
@@ -100,7 +134,14 @@ void video(const void* data,unsigned w,unsigned h,size_t pitch){
    lastHash=hash;
    if(shown==1||frame%120==119){
     logFile<<frame<<" "<<w<<"x"<<h<<" visible="<<lit<<" hash="<<hash<<endl;
+#ifdef RP_EMU
+
+    auto frames=testDir/"frames";
+    fs::create_directories(frames);
+    ofstream out(frames/("frame-"+to_string(frame)+".bmp"),ios::binary);
+#else
     ofstream out(self.parent_path()/("frame-"+to_string(frame)+".bmp"),ios::binary);
+#endif
     BITMAPFILEHEADER bf{0x4d42,54+W*H*4,0,0,54};
     BITMAPINFOHEADER bi{40,LONG(W),-LONG(H),1,32,BI_RGB};
     out.write((char*)&bf,14);out.write((char*)&bi,40);out.write((char*)d.pixels,W*H*4);
@@ -109,14 +150,25 @@ void video(const void* data,unsigned w,unsigned h,size_t pitch){
  }catch(exception& e){videoError=e.what();quit=true;}
 }
 LRESULT CALLBACK playProc(HWND h,UINT m,WPARAM w,LPARAM l){
+#ifdef RP_EMU
+ if(m==WM_KEYDOWN&&w==VK_ESCAPE&&!keysUI::editing){quit=true;return 0;}
+ if(m==WM_KEYDOWN&&w==VK_F2&&!keysUI::editing&&!(l&(1<<30))){paused=!paused;return 0;}
+ return keysUI::proc(h,m,w,l);
+#else
  if(m==WM_CLOSE){quit=true;return 0;}
  if(m==WM_KEYDOWN&&w==VK_ESCAPE){quit=true;return 0;}
  if(m==WM_KEYDOWN&&w==VK_SPACE&&!(l&(1<<30))){paused=!paused;SetWindowTextW(h,paused?L"Paused - Space to resume":self.stem().c_str());return 0;}
  return DefWindowProcW(h,m,w,l);
+#endif
 }
 int play(Footer f){
  Workspace work;
+#ifdef RP_EMU
+ string name=resolveImage();
+ if(testing)logFile<<"Disc "<<name<<endl;
+#else
  string name=work.unpack(f);
+#endif
  wchar_t root[MAX_PATH];require(SUCCEEDED(SHGetFolderPathW(nullptr,CSIDL_LOCAL_APPDATA,nullptr,0,root)),"Cannot locate AppData.");
  Path saves=testing?self.parent_path()/"test-saves":Path(root)/"RetroPort"/"Cards";
  if(!testing){
@@ -127,7 +179,16 @@ int play(Footer f){
   }
  }
  fs::create_directories(saves);auto card=saves/(to_string(f.hash)+".mcr");
+#ifdef RP_EMU
+ if(testing){saves=testDir/"saves";fs::create_directories(saves);}
+ card=saves/(gameID+".mcr");
+ auto dll=LoadLibraryW((self.parent_path()/"native"/"pcsx_rearmed_libretro.dll").c_str());
+ require(dll,"Missing PCSX-ReARMed core");
+ keysUI::config=(saves/(gameID+".ini")).wstring();
+ keysUI::testing=testing;keysUI::settings(false,testing);
+#else
  auto dll=work.core();
+#endif
  fs::current_path(work.dir);
  #define API(fn) auto fn=reinterpret_cast<decltype(&::fn)>(GetProcAddress(dll,#fn));require(fn,"Core missing " #fn);
  API(retro_set_environment) API(retro_set_video_refresh) API(retro_set_audio_sample_batch) API(retro_set_audio_sample)
@@ -138,11 +199,22 @@ int play(Footer f){
  WNDCLASSW wc{};wc.hInstance=GetModuleHandleW(nullptr);wc.lpfnWndProc=playProc;wc.lpszClassName=L"RetroPortPlayer";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);
  RegisterClassW(&wc);
  DWORD style=WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX;
- int height=GetSystemMetrics(SM_CYSCREEN)>=850?720:540;
- RECT rect{0,0,height*4/3,height};AdjustWindowRect(&rect,style,FALSE);
+ int height=GetSystemMetrics(SM_CYSCREEN)>=850?720:600;
+#ifdef RP_EMU
+ height=GetSystemMetrics(SM_CYSCREEN)>=850?720:600;
+ RECT rect{0,0,height*4/3,height};
+#else
+ RECT rect{0,0,height*4/3,height};
+#endif
+ AdjustWindowRect(&rect,style,FALSE);
  window=CreateWindowW(wc.lpszClassName,(self.stem().wstring()+L"   |   RetroPort    -    Space pauses   /   Esc exits").c_str(),style,CW_USEDEFAULT,CW_USEDEFAULT,rect.right-rect.left,rect.bottom-rect.top,nullptr,nullptr,wc.hInstance,nullptr);
  require(window,"Cannot open player window.");ShowWindow(window,SW_SHOW);
  Display screen;display=&screen;screen.init(window);
+#ifdef RP_EMU
+ SetWindowTextW(window,(source.stem().wstring()+L"  |  RetroPort   F1 controls   F2 pause   Esc exit").c_str());
+ keysUI::overlay.init(screen.extent.width,screen.extent.height);
+ picture.resize(screen.extent.width*screen.extent.height);
+#endif
  if(testing)logFile<<"Vulkan: "<<screen.gpu<<endl;
  Sound snd;sound=&snd;
  retro_set_environment(environment);retro_set_video_refresh(video);retro_set_audio_sample_batch(audio);retro_set_audio_sample(sample);
@@ -170,19 +242,89 @@ int play(Footer f){
  while(!quit){
   MSG msg;while(PeekMessageW(&msg,nullptr,0,0,PM_REMOVE)){TranslateMessage(&msg);DispatchMessageW(&msg);}
   if(quit)break;
+#ifdef RP_EMU
+  if(!keysUI::running)break;
+  if(!testing&&!keysUI::focused){Sleep(25);next=Clock::now();continue;}
+  if(testing){
+   if(frame==30){
+    keysUI::press(VK_F1);
+    require(keysUI::editing,"F1 failed");
+    keysUI::press(VK_RETURN);keysUI::press('P');
+    keysUI::settings(false);require(keysUI::keys[0]=='P',"Key restore failed");
+    keysUI::press(VK_RETURN);keysUI::press(VK_LBUTTON);
+    keysUI::press(VK_RIGHT);keysUI::press(VK_RETURN);
+    keysUI::simPad=2048;keysUI::input();
+    keysUI::settings(false);require(keysUI::pads[0]==2048,"RT restore failed");
+    renderOverlay();
+    keysUI::press(VK_LEFT);keysUI::press(VK_F5);keysUI::press(VK_ESCAPE);
+    require(!keysUI::editing&&keysUI::keys[0]==VK_LBUTTON&&keysUI::pads[0]==4096,"Reset failed");
+    logFile<<"PASS: F1 keyboard, mouse, RT, reset"<<endl;
+   }
+   keysUI::simPad=0;
+   if(!script.empty()){
+    for(auto [start,end,mask]:script)if(frame>=start&&frame<end){
+     if(mask>0)keysUI::simPad|=mask;
+     else if(frame==start)keysUI::press(-mask);
+     else if(frame==end-1)keysUI::down[-mask]=false;
+    }
+   }else{
+   if(frame<1100&&frame%150<6)keysUI::simPad=16;
+   if(frame>=1100&&frame<2100){
+    if(frame%150==0)keysUI::press(VK_LBUTTON);
+    if(frame%150==12)keysUI::down[VK_LBUTTON]=false;
+   }
+   if(frame>=2160&&frame<2170)keysUI::simPad=16;
+   if(frame==3300)keysUI::press('W');
+   if(frame==4200)keysUI::down['W']=false;
+   if(frame>=4250)keysUI::simPad=4;
+   if(frame>=4900&&frame<4912)keysUI::simPad=16;
+   }
+  }
+  keysUI::input();
+  if(testing&&script.empty()&&frame==1200)require(!keysUI::xbox&&input(0,RETRO_DEVICE_JOYPAD,0,0),"Mouse Cross failed");
+  if(testing&&script.empty()&&frame==3300)require(!keysUI::xbox&&input(0,RETRO_DEVICE_JOYPAD,0,4),"Keyboard up failed");
+  if(testing&&script.empty()&&frame==4250)require(keysUI::xbox&&input(0,RETRO_DEVICE_JOYPAD,0,6),"Xbox left failed");
+  if(testing)require(!keysUI::editing&&!paused,"Test paused in menu");
+  if(keysUI::editing||paused){renderOverlay();Sleep(15);next=Clock::now();continue;}
+#endif
   if(paused||IsIconic(window)){Sleep(30);next=Clock::now();continue;}
-  retro_run();frame++;
+#ifdef RP_EMU
+  int oldShown=shown;
+#endif
+  retro_run();
+#ifdef RP_EMU
+  if(!testing&&oldShown==shown&&!discIcons::hits.empty())renderOverlay();
+  if(testing&&!script.empty()&&frame%120==119){
+   renderOverlay();
+   logFile<<frame<<" replacements="<<discIcons::hits.size()<<" xbox="<<keysUI::xbox<<" cross="<<keysUI::keys[0]<<endl;
+   auto W=screen.extent.width,H=screen.extent.height;
+   ofstream out(testDir/"frames"/("frame-"+to_string(frame)+".bmp"),ios::binary);
+   BITMAPFILEHEADER bf{0x4d42,54+W*H*4,0,0,54};
+   BITMAPINFOHEADER bi{40,LONG(W),-LONG(H),1,32,BI_RGB};
+   out.write((char*)&bf,14);out.write((char*)&bi,40);out.write((char*)screen.pixels,W*H*4);
+  }
+#endif
+  frame++;
   if(frame%900==0)save();
+#ifdef RP_EMU
+  if(testing){if(frame>=limitFrames)break;continue;}
+#else
   if(testing&&frame>=600)break;
+#endif
   next+=step;if(Clock::now()>next+step*3)next=Clock::now();
   this_thread::sleep_until(next);
  }
  timeEndPeriod(1);save();retro_unload_game();retro_deinit();FreeLibrary(dll);
- if(testing)logFile<<"frames="<<frame<<" presented="<<shown<<" changes="<<changes<<" audioFrames="<<audioFrames<<endl;
+ if(testing)logFile<<"frames="<<frame<<" video callbacks="<<shown<<" changes="<<changes<<" audioFrames="<<audioFrames<<endl;
  require(videoError.empty(),videoError);
+#ifdef RP_EMU
+ if(testing)require(frame==limitFrames&&changes>2&&shown>100,"No sustained game output.");
+#else
  if(testing)require(frame==600&&changes>8&&shown>100,"No sustained game output.");
+#endif
  return 0;
 }
+
 
 
 

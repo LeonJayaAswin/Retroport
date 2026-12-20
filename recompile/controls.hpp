@@ -1,4 +1,10 @@
-#ifdef RP_PONG
+#ifdef RP_EMU
+constexpr int N=14;
+const char* actions[N]={"Cross","Square","Select","Start","Up","Down","Left","Right","Circle","Triangle","L1","R1","L2","R2"};
+const U masks[N]={1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192};
+const int defaultKeys[N]={VK_LBUTTON,VK_SHIFT,VK_BACK,VK_RETURN,'W','S','A','D',VK_RBUTTON,'I','Q','E','Z','C'};
+const int defaultPads[N]={4096,16384,32,16,1,2,4,8,8192,32768,256,512,1024,2048};
+#elif defined(RP_PONG)
 constexpr int N=2;
 const char* actions[N]={"Paddle up","Paddle down"};
 const U masks[N]={16,64};
@@ -7,11 +13,16 @@ const int defaultPads[N]={1,2};
 int points[2]{};
 #else
 constexpr int N=9;
+#ifdef RP_STATIC
+const char* actions[N]={"Start","Left","Right","Up","Down","Cross","Circle","Square","L1"};
+#else
 const char* actions[N]={"Start / Pause","Move left","Move right","Hard drop","Soft drop","Rotate left / OK","Rotate right / Back","Hold","Alternate hold"};
+#endif
 const U masks[N]={8,128,32,16,64,0x4000,0x2000,0x8000,0x400};
 const int defaultKeys[N]={VK_RETURN,VK_LEFT,VK_RIGHT,VK_UP,VK_DOWN,'X','Z','C',VK_MBUTTON};
 const int defaultPads[N]={16,4,8,1,2,4096,8192,16384,256};
 #endif
+constexpr int spacing=N==14?32:38, panel=N==14?576:500;
 int keys[N],pads[N];
 bool down[256]{},tap[256]{},editing=false,capture=false,xbox=false,padColumn=false,testing=false;
 int selection=0,mouseX=0,mouseY=0;
@@ -51,20 +62,24 @@ string padName(int k){
  switch(k){
  case 1:return "Up";case 2:return "Down";case 4:return "Left";case 8:return "Right";
  case 16:return "Menu";case 32:return "View";case 64:return "LS";case 128:return "RS";
- case 256:return "LB";case 512:return "RB";case 4096:return "A";case 8192:return "B";
+ case 1024:return "LT";case 2048:return "RT";case 256:return "LB";case 512:return "RB";case 4096:return "A";case 8192:return "B";
  case 16384:return "X";case 32768:return "Y";default:return "?";
  }
 }
 void press(int k){
+#ifdef RP_EMU
+ if(k==VK_F2)return;
+#endif
  if(k==VK_F1||k==VK_ESCAPE){
   if(capture){capture=false;return;}
-  editing=!editing;memset(down,0,sizeof down);return;
+  editing=!editing;memset(down,0,sizeof down);memset(tap,0,sizeof tap);return;
  }
  if(editing){
   if(capture){if(!padColumn)bindInput(k);return;}
   if(k==VK_UP)selection=(selection+N-1)%N;
   if(k==VK_DOWN)selection=(selection+1)%N;
-  if(k==VK_LEFT||k==VK_RIGHT)padColumn=!padColumn;
+  if(k==VK_LEFT)padColumn=false;
+  if(k==VK_RIGHT)padColumn=true;
   if(k==VK_RETURN)capture=true;
   if(k==VK_F5){settings(false,true);settings(true);}
   return;
@@ -80,7 +95,18 @@ LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM w,LPARAM l){
  case WM_SETFOCUS:focused=true;return 0;
  case WM_KEYDOWN:if(!(l&(1<<30))&&w<256)press(int(w));return 0;
  case WM_KEYUP:if(w<256)down[w]=false;return 0;
- case WM_LBUTTONDOWN:case WM_LBUTTONUP:key=VK_LBUTTON;up=msg==WM_LBUTTONUP;break;
+ case WM_LBUTTONDOWN:
+  if(editing&&!capture){
+   RECT rect{};GetClientRect(h,&rect);
+   int dx=short(LOWORD(l))-rect.right/2;
+   int dy=short(HIWORD(l))-(rect.bottom-panel)/2-103+spacing/2;
+   if(dy>=0&&dy<N*spacing&&(abs(dx-30)<=81||abs(dx-203)<=81)){
+    selection=dy/spacing;padColumn=dx>115;capture=true;
+   }
+   return 0;
+  }
+  key=VK_LBUTTON;break;
+ case WM_LBUTTONUP:key=VK_LBUTTON;up=true;break;
  case WM_RBUTTONDOWN:case WM_RBUTTONUP:key=VK_RBUTTON;up=msg==WM_RBUTTONUP;break;
  case WM_MBUTTONDOWN:case WM_MBUTTONUP:key=VK_MBUTTON;up=msg==WM_MBUTTONUP;break;
  case WM_XBUTTONDOWN:case WM_XBUTTONUP:key=HIWORD(w)==1?VK_XBUTTON1:VK_XBUTTON2;up=msg==WM_XBUTTONUP;break;
@@ -88,26 +114,40 @@ LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM w,LPARAM l){
  if(key){if(up)down[key]=false;else press(key);return TRUE;}
  return DefWindowProcW(h,msg,w,l);
 }
+U padButtons(const XINPUT_GAMEPAD& pad){
+ U buttons=pad.wButtons&0xf3ff;
+ if(pad.bLeftTrigger>XINPUT_GAMEPAD_TRIGGER_THRESHOLD)buttons|=1024;
+ if(pad.bRightTrigger>XINPUT_GAMEPAD_TRIGGER_THRESHOLD)buttons|=2048;
+ if(pad.sThumbLX>18000)buttons|=8;
+ if(pad.sThumbLX< -18000)buttons|=4;
+ if(pad.sThumbLY>18000)buttons|=1;
+ if(pad.sThumbLY< -18000)buttons|=2;
+ return buttons;
+}
 void input(){
- XINPUT_STATE state{};bool connected=XInputGetState(0,&state)==ERROR_SUCCESS;
- U buttons=testing?simPad:state.Gamepad.wButtons;
- if(state.Gamepad.sThumbLX>18000)buttons|=8;
- if(state.Gamepad.sThumbLX< -18000)buttons|=4;
- if(state.Gamepad.sThumbLY>18000)buttons|=1;
- if(state.Gamepad.sThumbLY< -18000)buttons|=2;
+ XINPUT_STATE state{};bool connected=!testing&&XInputGetState(0,&state)==ERROR_SUCCESS;
+ U buttons=testing?simPad:connected?padButtons(state.Gamepad):0;
  U edge=buttons&~lastButtons;lastButtons=buttons;
  if(!connected&&!testing)xbox=false;
  if(edge)xbox=true;
  if(editing){
-  if(capture&&padColumn&&edge)bindInput(int(edge&-edge));
+  if(capture){
+   if(padColumn&&edge)bindInput(int(edge&-edge));
+   else if(!padColumn&&(edge&8192))capture=false;
+  }else if(edge&8192)press(VK_ESCAPE);
+  else if(edge&4096)capture=true;
+  else if(edge&1)press(VK_UP);
+  else if(edge&2)press(VK_DOWN);
+  else if(edge&4)padColumn=false;
+  else if(edge&8)padColumn=true;
   return;
  }
- XINPUT_STATE other{};XInputGetState(1,&other);
+ XINPUT_STATE other{};U secondPad=!testing&&XInputGetState(1,&other)==ERROR_SUCCESS?padButtons(other.Gamepad):0;
  previous[0]=current[0];previous[1]=current[1];current[0]=current[1]=0;
  static int second[]={VK_NUMPAD0,'A','D','W','S','G','H','J','K'};
  for(int i=0;i<N;i++){
   if(down[keys[i]]||tap[keys[i]]||(buttons&pads[i]))current[0]|=masks[i];
-  if((other.Gamepad.wButtons&pads[i])||((down[second[i]]||tap[second[i]])&&find(keys,keys+N,second[i])==keys+N))current[1]|=masks[i];
+  if(i<9)if((secondPad&pads[i])||((down[second[i]]||tap[second[i]])&&find(keys,keys+N,second[i])==keys+N))current[1]|=masks[i];
  }
  memset(tap,0,sizeof tap);
 }
@@ -139,12 +179,15 @@ struct Overlay{
   box(x-w/2,y-14,w,28,c,circle?28:7);
   if(mouse){
    box(x-w/2+5,y-10,14,20,0x372820,12);
-   box(x-w/2+(k==2?13:7),y-8,4,7,0xffde66);
+   int mx=x-w/2;
+   if(k==VK_XBUTTON1||k==VK_XBUTTON2)box(mx+3,y+(k==VK_XBUTTON1?2:-4),4,5,0xffde66,3);
+   else box(mx+(k==2?13:k==4?10:6),y-8,k==4?3:5,8,0xffde66,3);
   }
   label(x+(mouse?9:0),y-10,name,0x211914);
  }
  void paint(){
   GdiFlush();
+  #ifndef RP_EMU
   for(int y=0;y<H-54;y++)for(int x=0;x<W;x++)screen[y*W+x]=canvas[y*240/(H-54)][x*320/W];
   for(auto p:prompts){
    int x=p.x*W/320,y=p.y*(H-54)/240;
@@ -161,20 +204,26 @@ struct Overlay{
    label(W*(1+i*2)/4,12,"Player "+to_string(i+1)+"   "+to_string(points[i]),0xffffff,true);
   }
 #else
-  int indexes[]={5,6,3,7};string hints[]={"OK / Left","Back / Right","Drop","Hold"};
+  int indexes[]={5,6,3,7};
+#ifdef RP_STATIC
+  string hints[]={"Cross","Circle","Up","Square"};
+#else
+  string hints[]={"OK / Left","Back / Right","Drop","Hold"};
+#endif
   for(int i=0;i<4;i++){
    int x=W*(2*i+1)/10;
    icon(x-42,H-27,(xbox?pads:keys)[indexes[i]],xbox);label(x+39,H-37,hints[i]);
   }
 #endif
-  label(W*9/10,H-37,"F1  Controls",0xacefa2);
+  label(N==14?W-58:W*9/10,H-37,"F1  Controls",0xacefa2);
+  #endif
   if(editing){
-   int x=W/2,y=(H-500)/2;
-   box(x-315,y,630,500,0x261b14,24);label(x,y+13,"Controls",0xbaf5a1,true);
+   int x=W/2,y=(H-panel)/2;
+   box(x-315,y,630,panel,0x261b14,24);label(x,y+13,"Controls",0xbaf5a1,true);
    label(x-164,y+61,"Action");label(x+30,y+61,"Keyboard / Mouse");label(x+203,y+61,"Xbox");
    for(int i=0;i<N;i++){
-    int row=y+103+i*38;
-    if(i==selection)box(x+(padColumn?122:-51),row-18,162,36,0x916345);
+    int row=y+103+i*spacing;
+    if(i==selection)box(x+(padColumn?122:-51),row-spacing/2,162,spacing-1,0x916345);
     label(x-164,row-10,actions[i]);
     for(int col=0;col<2;col++){
      int pos=x+(col?203:30);
@@ -182,8 +231,8 @@ struct Overlay{
      else icon(pos,row,col?pads[i]:keys[i],col);
     }
    }
-   label(x,y+440,"Arrows select     Enter rebinds     F5 resets     Esc returns",0xbaf5a1);
-   if(N>2)label(x,y+466,"Player 2   Numpad 0  /  WASD  /  G H J K  or a second Xbox pad");
+   label(x,y+(N==14?540:440),xbox?"D-pad selects     A rebinds     B returns":"Click a binding or use arrows + Enter     F5 resets     Esc returns",0xbaf5a1);
+   if(N==9)label(x,y+466,"Player 2   Numpad 0  /  WASD  /  G H J K  or a second Xbox pad");
   }
   GdiFlush();
  }

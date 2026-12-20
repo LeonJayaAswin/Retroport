@@ -1,0 +1,59 @@
+{
+  "disc": {
+    "image_bytes": 65536,
+    "track": "fixture.iso",
+    "cue_recovered": false,
+    "track_start": 0,
+    "sector_skip": 0,
+    "boot": "PSX.EXE",
+    "boot_sector": 19,
+    "boot_bytes": 4096,
+    "sector_bytes": 2048,
+    "root_files": {},
+    "volume": "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+    "image_sha256": "63b33d63696779a378d920f9c47132b2103ba9e025efdae08297ee597eb190bc"
+  },
+  "sha256": "56ae0a98ac9d3f9ddf38f57ffcedbc692b40c1fa8e0cfd98cc6690e32aaee303",
+  "entry": "0x80018000",
+  "load": "0x80018000",
+  "size": 2048,
+  "model": "opcode n-gram nearest neighbor",
+  "functions": {
+    "256": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.place_piece",
+      "similarity": 0.50239,
+      "margin": 0.02677,
+      "verified": false
+    },
+    "60": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.place_piece",
+      "similarity": 0.50348,
+      "margin": 0.02689,
+      "verified": false
+    },
+    "260": {
+      "family": "unclassified",
+      "nearest_example": "tetrade.place_piece",
+      "similarity": 0.50239,
+      "margin": 0.02677,
+      "verified": false
+    }
+  },
+  "prompts": [],
+  "disc_assets": [],
+  "exportable": true,
+  "adapter": "Static MIPS",
+  "blockers": [],
+  "hooks": {
+    "read": "0x80018100",
+    "present": "0x80018104"
+  },
+  "instructions": 15,
+  "services": [
+    1,
+    2
+  ],
+  "library_id": "a124e6376eff54e4084a9eb4c1eba16b898165106f976307cb3a8a883cd580bf"
+}

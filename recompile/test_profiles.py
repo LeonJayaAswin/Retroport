@@ -7,7 +7,7 @@ class Profiles(unittest.TestCase):
         self.tmp=tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
     def variant(self,name,update):
-        body,base,entry=profiles.read(root/'games'/name)
+        body,base,entry=profiles.read(root/'games'/('Pong' if name.startswith('template') else 'Tetrade')/name)
         b=bytearray(body);update(b)
         header=bytearray(2048);header[:8]=b'PS-X EXE'
         struct.pack_into('<4I',header,16,entry,0,base,len(b))
@@ -15,7 +15,7 @@ class Profiles(unittest.TestCase):
         src.write_bytes(header+b)
         return profiles.analyze(src)
     def test_pong(self):
-        p,b=profiles.analyze(root/'games/template.cue')
+        p,b=profiles.analyze(root/'games/Pong/template.cue')
         self.assertTrue(p['exportable'])
         self.assertEqual(p['controls'],['Up','Down'])
         self.assertEqual(len(p['hooks']),12)
@@ -46,7 +46,7 @@ class Profiles(unittest.TestCase):
         self.assertIn('controller mask',prompt['evidence'])
         self.assertIn('return 0;',profiles.header(p))
     def test_unseen_game(self):
-        p,_=profiles.analyze(root/'games/hellocpp.cue')
+        p,_=profiles.analyze(root/'games/MyFate/hellocpp.cue')
         self.assertFalse(p['exportable'])
         self.assertIn('Requires model rendering',p['blockers'])
         for k,f in [(34168,'memory'),(10076,'input'),(12800,'graphics')]:
@@ -59,8 +59,8 @@ class Profiles(unittest.TestCase):
         exe=(root/'exports/Pong/Pong.exe').read_bytes()
         pe=struct.unpack_from('<I',exe,60)[0]
         self.assertEqual(exe[pe:pe+6],b'PE\0\0\x64\x86')
-        self.assertNotIn(profiles.read(root/'games/template.bin')[0][:0x3b0],exe)
+        self.assertNotIn(profiles.read(root/'games/Pong/template.bin')[0][:0x3b0],exe)
         self.assertNotIn(b'retro_run',exe)
         self.assertIn(b'vulkan-1.dll',exe.lower())
-        self.assertIn('PASS:',(root/'exports/Pong/native-test.log').read_text())
+        self.assertIn('PASS:',(root/'tests/results/Pong/native-test.log').read_text())
 if __name__=='__main__':unittest.main()

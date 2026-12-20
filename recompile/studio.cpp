@@ -17,22 +17,13 @@
 #include "desktop.hpp"
 #include <commctrl.h>
 
-Path choose(HWND h,bool output){
+Path choose(HWND h){
  wchar_t buf[4096]{};
- wstring initial;
- if(output){
-  auto g=library.game();auto base=g->title+L" - Native";
-  Path dir=self.parent_path()/"exports";
-  if(g->current()&&g->current()->live)dir=g->current()->path.parent_path();
-  initial=dir.wstring();wstring name=base+L".exe";
-  for(int i=2;fs::exists(dir/name);i++)name=base+L" ("+to_wstring(i)+L").exe";
-  lstrcpynW(buf,name.c_str(),4096);
- }
  OPENFILENAMEW box{sizeof(box)};box.hwndOwner=h;box.lpstrFile=buf;box.nMaxFile=4096;
- box.lpstrFilter=output?L"Windows application\0*.exe\0":L"PS1 games\0*.cue;*.bin;*.iso;*.exe\0";
- box.lpstrInitialDir=output?initial.c_str():nullptr;
- box.lpstrDefExt=output?L"exe":nullptr;box.Flags=OFN_NOCHANGEDIR|OFN_PATHMUSTEXIST|(output?0:OFN_FILEMUSTEXIST);
- if(output?GetSaveFileNameW(&box):GetOpenFileNameW(&box))return buf;
+ box.lpstrFilter=L"PS1 games\0*.cue;*.bin;*.iso;*.exe\0";
+ auto initial=self.parent_path()/"games";box.lpstrInitialDir=initial.c_str();
+ box.Flags=OFN_NOCHANGEDIR|OFN_PATHMUSTEXIST|OFN_FILEMUSTEXIST;
+ if(GetOpenFileNameW(&box))return buf;
  return {};
 }
 struct Result{Path path;bool importing;Analysis analysis;string error;};
@@ -49,7 +40,7 @@ void work(Path path,bool importing){
    else{
     auto check=analyzeGame(source);
     require(check.ready&&(check.profile.empty()?tet:Path(check.profile).stem().string())==library.game()->id,"Source changed. Please import this game again.");
-    build(source,path);
+    fs::create_directories(path.parent_path());build(source,path);
    }
   }catch(exception& e){result->error=e.what();}
   PostMessageW(mainWindow,WM_APP,0,(LPARAM)result);
@@ -59,25 +50,39 @@ void command(int id){
  if(busy)return;
  auto g=library.game();auto file=g?g->current():nullptr;
  flash();
- if(id==1){work(choose(mainWindow,false),true);return;}
- if(id==2&&g&&g->ready){work(choose(mainWindow,true),false);return;}
+ if(id==1){work(choose(mainWindow),true);return;}
+ if(id==2&&g&&!g->ready){
+  auto player=self.parent_path()/"RetroPortPlayer.exe";
+  require(available(g->source)&&available(player),"Missing original disc or RetroPort player.");
+  auto args=L"\""+g->source.wstring()+L"\" "+wide(g->id);
+  require((INT_PTR)ShellExecuteW(mainWindow,L"open",player.c_str(),args.c_str(),player.parent_path().c_str(),SW_SHOW)>32,"Unable to open disc player.");
+  return;
+ }
+ if(id==2&&g&&g->ready){
+  if(file){file->check();if(file->live){syncUI();return;}}
+  work(outputFor(g->id),false);return;
+ }
+ if(id==15&&g){
+  auto text=L"Delete "+g->title+L" from your library?\n\nYour PS1 files, Windows game and controls will stay on disk. Import the game again to restore it.";
+  if(MessageBoxW(mainWindow,text.c_str(),L"Delete game",MB_YESNO|MB_ICONWARNING|MB_DEFBUTTON2)==IDYES){
+   library.forget();reveal();flash(L"Removed from library. Your files were kept.");syncUI();
+  }
+  return;
+ }
  if(id==3&&file){
   file->check();syncUI();require(file->live,"This build has moved or changed. Please export a fresh copy.");
   require((INT_PTR)ShellExecuteW(mainWindow,L"open",file->path.c_str(),nullptr,file->path.parent_path().c_str(),SW_SHOW)>32,"Unable to launch this build.");
  }else if(id==4&&g){
   require(available(g->profile()),"Import the source again to regenerate the profile.");
   ShellExecuteW(mainWindow,L"open",L"notepad.exe",(L"\""+g->profile().wstring()+L"\"").c_str(),nullptr,SW_SHOW);
- }else if(id==5&&file){
-  require((INT_PTR)ShellExecuteW(mainWindow,L"open",L"explorer.exe",(L"/select,\""+file->path.wstring()+L"\"").c_str(),nullptr,SW_SHOW)>32,"Unable to open folder.");
+ }else if(id==5&&g){
+  require((INT_PTR)ShellExecuteW(mainWindow,L"open",L"explorer.exe",(L"/select,\""+(file?file->path:g->source).wstring()+L"\"").c_str(),nullptr,SW_SHOW)>32,"Unable to open folder.");
  }else if(id==6||id==7)firstGame=clamp(firstGame+(id==6?-5:5),0,max(0,(int(library.games.size())-1)/5*5));
- else if((id==8||id==9)&&g)firstFile=clamp(firstFile+(id==8?-3:3),0,max(0,(int(g->files.size())-1)/3*3));
  else if(id>=10&&id<15&&firstGame+id-10<int(library.games.size())){
   library.selected=firstGame+id-10;g=library.game();g->refresh();reveal();
-  if(!g->ready)flash(wide(g->hint),true);
+  if(!g->ready)flash(L"Play disc uses emulation. Press F1 in game to change controls.");
   else if(!available(g->source))flash(L"Import the original PS1 file to create another build.");
   library.save();
- }else if(id>=20&&id<23&&g&&firstFile+id-20<int(g->files.size())){
-  g->active=firstFile+id-20;g->current()->check();library.save();
  }
  syncUI();
 }
@@ -130,11 +135,11 @@ LRESULT CALLBACK studio(HWND h,UINT m,WPARAM w,LPARAM l){
   else if(result->importing){
    library.import(result->path,result->analysis);
    auto& g=*library.game();
-   if(!g.ready)flash(wide(g.hint),true);
-   else if(g.count())flash(L"Already in your library. Select a build to play or export a new copy.");
+   if(!g.ready)flash(L"Play disc uses emulation. Press F1 in game to change controls.");
+   else if(g.count())flash(L"Windows game found. Press Play to start.");
    else flash(L"Game added to your library. Choose Export EXE to create a Windows build.");
   }else{
-   library.exported(result->path);flash(L"Export complete. Your new build is selected.");
+   library.exported(result->path);flash(L"Export complete. Press Play to start.");
   }
   reveal();syncUI();return 0;
  }
@@ -152,9 +157,19 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,LPWSTR,int){
  try{
   if(argc==3&&wstring(args[1])==L"--analyze"){auto a=analyzeGame(fs::absolute(args[2]));return a.ready?0:2;}
   library.load();
+  if(argc==3&&wstring(args[1])==L"--import"){
+   auto src=fs::absolute(args[2]);auto result=analyzeGame(src);
+   library.import(src,result);
+  }
   if(cli){
    auto source=fs::absolute(args[2]),dest=fs::absolute(args[3]);auto a=analyzeGame(source);
-   require(a.ready,a.hint);build(source,dest);library.import(source,a);library.exported(dest);return 0;
+   require(a.ready,a.hint);library.import(source,a);
+   auto existing=library.game()->current();
+   if(existing&&existing->live){
+    if(fs::exists(dest)&&fs::equivalent(dest,existing->path))return 0;
+    throw runtime_error("Already exported: "+existing->path.u8string());
+   }
+   fs::create_directories(dest.parent_path());build(source,dest);library.exported(dest);return 0;
   }
   gp::GdiplusStartupInput opts;ULONG_PTR token;
   require(gp::GdiplusStartup(&token,&opts,nullptr)==gp::Ok,"Graphics startup failed.");

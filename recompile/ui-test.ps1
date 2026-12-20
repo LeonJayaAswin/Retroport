@@ -38,14 +38,14 @@ try{
   Start-Sleep -Milliseconds 1300
   $popup=[StudioCheck]::GetLastActivePopup($h)
   if(!$popup -or $popup -eq $h){throw "Dialog $n missing"}
-  $name=if($n -eq 1){"$pwd/games/TETRADE_PSX.cue"}else{$target}
+  $name=if($n -eq 1){"$pwd/games/Tetrade/TETRADE_PSX.cue"}else{$target}
   if($n -eq 1 -and ![StudioCheck]::SetName($popup,$name.Replace('/','\'))){throw "No filename control in dialog $n"}
   [StudioCheck]::Click($popup,1)
   Start-Sleep -Milliseconds 1200
  }
  for($i=0;$i -lt 90 -and ![StudioCheck]::IsWindowEnabled([StudioCheck]::GetDlgItem($h,3));$i++){Start-Sleep -Milliseconds 500}
  if(!(Test-Path -LiteralPath $target)){throw 'No output'}
- if((Get-Item $target).Length -ne (Get-Item exports/Tetrade.exe).Length){throw 'Output mismatch'}
+ if((Get-Item $target).Length -ne (Get-Item exports/Tetrade/Tetrade.exe).Length){throw 'Output mismatch'}
  if(![StudioCheck]::IsWindowEnabled([StudioCheck]::GetDlgItem($h,3))){throw 'Play disabled'}
  "Desktop import and export passed: $target"
 }finally{if(!$p.HasExited){$p.Kill()}}

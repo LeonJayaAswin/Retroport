@@ -94,7 +94,7 @@ def build(title, speed, catch):
     header=bytearray(2048)
     header[:8]=b'PS-X EXE'
     struct.pack_into('<4I',header,16,0x80010000,0,0x80010000,len(body))
-    Path('games',title+'.exe').write_bytes(header+body)
+    Path('tests/web-games',title+'.exe').write_bytes(header+body)
 
 build('Neon Drift',4,False)
 build('Solar Catch',3,True)

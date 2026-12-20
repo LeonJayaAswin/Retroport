@@ -38,10 +38,8 @@ $p=Start-Studio
 try{
  $h=$p.MainWindowHandle
  [Shots]::click($h,10)
- [Shots]::click($h,20)
  Save-Preview $h 'library'
  [Shots]::click($h,11)
- [Shots]::click($h,21)
  Save-Preview $h 'library-pong'
 }finally{$p.CloseMainWindow()|Out-Null;$p.WaitForExit(3000)|Out-Null}
 $p=Start-Studio

@@ -2,40 +2,14 @@
 from pathlib import Path
 import re, hashlib, struct, json, sys, math
 from collections import Counter
-import translate
+import translate, static_mips
 here=Path(__file__).resolve().parent
 root=here.parent
 model_path=here/'functions.json'
 def digest(b):return hashlib.sha256(b).hexdigest()
+from disc import read_image
 def read(path):
-    path=Path(path)
-    if path.suffix.lower()=='.cue':
-        if path.stat().st_size>65536:raise ValueError('Invalid CUE')
-        tracks=re.findall(r'^\s*FILE\s+(?:"([^"]+)"|(\S+))\s+BINARY',path.read_text(encoding='utf-8-sig'),re.I|re.M)
-        if not tracks:raise ValueError('Missing binary track')
-        track=''.join(tracks[0])
-        if re.search(r'[/\\:]',track) or track in ('.','..'):raise ValueError('Keep tracks beside CUE')
-        path=path.with_name(track)
-    with path.open('rb') as f:
-        pos=0;tail=b''
-        while True:
-            chunk=f.read(1024*1024)
-            if not chunk:raise ValueError('No unpacked PS-X EXE found')
-            block=tail+chunk
-            match=re.search(b'PS-X EXE',block)
-            if match:
-                pos+=match.start()-len(tail)
-                break
-            tail=block[-7:];pos+=len(chunk)
-        stride=2352 if pos%2352 in (16,24) else 2048
-        f.seek(pos)
-        hdr=f.read(stride)
-        if len(hdr)<2048:raise ValueError('Incomplete header')
-        entry,_,base,size=struct.unpack_from('<4I',hdr,16)
-        if not size or size%4 or (base&0x1fffffff)+size>2097152 or not base<=entry<base+size:raise ValueError('Invalid PS1 segment')
-        data=b''.join(f.read(stride)[:2048] for _ in range((size+2047)//2048))[:size]
-        if len(data)!=size:raise ValueError('Short track')
-    return data,base,entry
+    return read_image(path)[:3]
 def words(b):return [x[0] for x in struct.iter_unpack('<I',b)]
 def calls(b,base):
     return {i*4:((x&0x3ffffff)*4|(base&0xf0000000))-base for i,x in enumerate(words(b)) if x>>26==3}
@@ -74,11 +48,11 @@ def normalized_prompt(data):
         return data[:37608]+b'Press Start\0'+data[37620:]
     return data
 def train():
-    pong,base,_=read(root/'games/template.bin')
-    t=translate.extract(root/'games/TETRADE_PSX.bin')
+    pong,base,_=read(root/'games/Pong/template.bin')
+    t=translate.extract(root/'games/Tetrade/TETRADE_PSX.bin')
     examples={'tetrade.'+name:features(t[p:p+80]) for p,name in {**translate.functions,**translate.hooks}.items()}
     annotated={}
-    for line in (root/'games/template.map').read_text().splitlines():
+    for line in (root/'tests/fixtures/maps/template.map').read_text().splitlines():
         if m:=re.match(r'(\w+) T (?:ffffffff)?(8\w{7}) ',line):
             annotated[int(m[2],16)-base]=m[1]
     sites=calls(pong[:0x3b0],base)
@@ -100,14 +74,14 @@ def scan_prompts(b):
         if match:found.append(dict(offset=m.start(),text=text,action=actions[match[2].lower()],standalone=not match[1]))
     return found[:64]
 def analyze(path):
-    data,base,entry=read(path)
+    data,base,entry,disc=read_image(path)
     model=json.loads(model_path.read_text())
     # Bound speculative scanning; always include known code prefixes.
     edges=calls(data[:262144],base)
     targets=Counter(x for x in edges.values() if 0<=x<len(data)-80)
     predicted={p:classify(data[p:p+80],model) for p in dict.fromkeys([*list(targets)[:120],*(x for x,_ in targets.most_common(64))])}
     files=sorted(set(x.decode() for x in re.findall(rb'\\[A-Za-z0-9_.\\-]{2,64};1',data)))
-    report=dict(sha256=digest(data),entry=hex(entry),load=hex(base),size=len(data),model='opcode n-gram nearest neighbor',functions=predicted,
+    report=dict(disc=disc,sha256=digest(data),entry=hex(entry),load=hex(base),size=len(data),model='opcode n-gram nearest neighbor',functions=predicted,
         prompts=scan_prompts(data),disc_assets=files[:64],exportable=False,adapter=None,blockers=[],hooks={})
     if digest(normalized_prompt(data))==model['tetrade'] and base==0x80010000 and entry==0x80017970:
         report.update(adapter='Tetrade',hooks=translate.hooks,exportable=True)
@@ -123,9 +97,22 @@ def analyze(path):
             report['hooks'][p]=guess['nearest_example'].split('.')[1]
         report['exportable']=not report['blockers']
     else:
-        report['blockers'].append('No validated native game loop or SDK adapter')
-        if files:report['blockers'].append('Requires disc asset loading')
-        if any(x.endswith('.SMD;1') for x in files):report['blockers'].append('Requires model rendering')
+        try:
+            mapping=here/'services'/(report['sha256']+'.json')
+            hooks=json.loads(mapping.read_text(encoding='utf-8-sig')) if mapping.is_file() else {}
+            _,count,services=static_mips.compile_game(data,base,entry,hooks)
+            report['hooks']=hooks
+            if 2 in services and 'boot' not in disc:
+                raise ValueError('Disc service requires an ISO data track')
+            report.update(adapter='Static MIPS',exportable=True,instructions=count,services=services)
+            if 2 in services and 'image_sha256' not in disc:
+                with (Path(path).parent/disc['track']).open('rb') as f:
+                    disc['image_sha256']=hashlib.file_digest(f,'sha256').hexdigest()
+            return report,data
+        except ValueError as reason:
+            report['blockers'].append(str(reason))
+            report['blockers'].append('No validated native game loop or SDK adapter')
+            if any(x.endswith('.SMD;1') for x in files):report['blockers'].append('Requires model rendering')
     if report['exportable']:
         for pos,name in report['hooks'].items():
             if pos in predicted:predicted[pos].update(verified=True,service=name)
@@ -168,7 +155,11 @@ def header(profile):
 def save(path):
     p,b=analyze(path)
     out=root/'profiles';out.mkdir(exist_ok=True)
-    dest=out/(p['sha256']+'.json')
+    identity=p['disc'].get('image_sha256',p['sha256']) if not p['exportable'] or p['adapter']=='Static MIPS' else p['sha256']
+    if p['adapter']=='Static MIPS' and p['hooks']:
+        identity=digest((identity+json.dumps(p['hooks'],sort_keys=True)).encode())
+    p['library_id']=identity
+    dest=out/(identity+'.json')
     dest.write_text(json.dumps(p,indent=2))
     return p,b,dest
 if __name__=='__main__':
