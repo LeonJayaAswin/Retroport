@@ -62,6 +62,7 @@ size_t audio(const int16_t* p,size_t n){sound->push(p,n);return n;}
 void sample(int16_t l,int16_t r){static int16_t buf[1024];static int i=0;buf[i++]=l;buf[i++]=r;if(i==1024){audio(buf,512);i=0;}}
 #ifdef RP_EMU
 vector<unsigned> picture;
+unsigned lastWidth=0,lastHeight=0;
 void poll(){}
 int16_t input(unsigned port,unsigned device,unsigned,unsigned id){
  if(port||device!=RETRO_DEVICE_JOYPAD||id>=14)return 0;
@@ -72,8 +73,8 @@ void renderOverlay(){
  auto& ui=keysUI::overlay;
  GdiFlush();
  memcpy(ui.screen,picture.data(),picture.size()*4);
- discIcons::paint();
- ui.paint();
+ if(teach::active)teach::paint();
+ else{discIcons::paint();ui.paint();}
  for(size_t i=0;i<size_t(ui.W)*ui.H;i++){
   auto c=ui.screen[i];
   d.pixels[i]=0xff000000|(d.bgra?c:((c&255)<<16)|(c&0xff00)|((c>>16)&255));
@@ -120,6 +121,7 @@ void video(const void* data,unsigned w,unsigned h,size_t pitch){
    }
   }
 #ifdef RP_EMU
+  lastWidth=w;lastHeight=h;
   discIcons::detect(picture,W,H,w,h);
   if(testing&&frame%120!=119&&shown) {shown++;return;}
   renderOverlay();
@@ -151,6 +153,14 @@ void video(const void* data,unsigned w,unsigned h,size_t pitch){
 }
 LRESULT CALLBACK playProc(HWND h,UINT m,WPARAM w,LPARAM l){
 #ifdef RP_EMU
+ bool wasTeaching=teach::active;
+ if(teach::event(h,m,w,l,picture)){
+  if(wasTeaching&&!teach::active&&lastWidth){
+   discIcons::detect(picture,keysUI::overlay.W,keysUI::overlay.H,lastWidth,lastHeight);
+   try{renderOverlay();}catch(exception& e){videoError=e.what();quit=true;}
+  }
+  return 0;
+ }
  if(m==WM_KEYDOWN&&w==VK_ESCAPE&&!keysUI::editing){quit=true;return 0;}
  if(m==WM_KEYDOWN&&w==VK_F2&&!keysUI::editing&&!(l&(1<<30))){paused=!paused;return 0;}
  return keysUI::proc(h,m,w,l);
@@ -184,6 +194,7 @@ int play(Footer f){
  card=saves/(gameID+".mcr");
  auto dll=LoadLibraryW((self.parent_path()/"native"/"pcsx_rearmed_libretro.dll").c_str());
  require(dll,"Missing PCSX-ReARMed core");
+ teach::load(saves/(gameID+".icons"));
  keysUI::config=(saves/(gameID+".ini")).wstring();
  keysUI::testing=testing;keysUI::settings(false,testing);
 #else
@@ -211,7 +222,7 @@ int play(Footer f){
  require(window,"Cannot open player window.");ShowWindow(window,SW_SHOW);
  Display screen;display=&screen;screen.init(window);
 #ifdef RP_EMU
- SetWindowTextW(window,(source.stem().wstring()+L"  |  RetroPort   F1 controls   F2 pause   Esc exit").c_str());
+ SetWindowTextW(window,(source.stem().wstring()+L"  |  RetroPort   F1 controls   F2 pause   F3 teach icon   Esc exit").c_str());
  keysUI::overlay.init(screen.extent.width,screen.extent.height);
  picture.resize(screen.extent.width*screen.extent.height);
 #endif
@@ -244,6 +255,8 @@ int play(Footer f){
   if(quit)break;
 #ifdef RP_EMU
   if(!keysUI::running)break;
+  if(testing)require(!teach::active,"Test left teach mode open");
+  if(teach::active){renderOverlay();Sleep(16);next=Clock::now();continue;}
   if(!testing&&!keysUI::focused){Sleep(25);next=Clock::now();continue;}
   if(testing){
    if(frame==30){

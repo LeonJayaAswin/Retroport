@@ -1,0 +1,23 @@
+Disc D:\Projects\Retroport\Retroport\games\Pong\template.bin
+Vulkan: NVIDIA GeForce RTX 5050 Laptop GPU
+No PlayStation BIOS file found - add for better compatibility
+fps=60 audio=44100 device=1 card=131072
+0 320x240 visible=0 hash=2649822504306081792
+PASS: F1 keyboard, mouse, RT, reset
+119 320x240 visible=1480 hash=15194826462790049392
+119 replacements=0 xbox=1 cross=1
+239 320x240 visible=1484 hash=8749797777728718208
+239 replacements=0 xbox=1 cross=1
+359 320x240 visible=1479 hash=10775253459775207256
+359 replacements=0 xbox=1 cross=1
+479 320x240 visible=1489 hash=14820611018636669048
+479 replacements=0 xbox=1 cross=1
+599 320x240 visible=1487 hash=15698159608549331560
+599 replacements=0 xbox=1 cross=1
+719 320x240 visible=1484 hash=1824983032615127392
+719 replacements=0 xbox=1 cross=1
+839 320x240 visible=1478 hash=9352946810236717696
+839 replacements=0 xbox=1 cross=1
+959 320x240 visible=1485 hash=3953056660955379800
+959 replacements=0 xbox=1 cross=1
+frames=960 video callbacks=932 changes=8 audioFrames=705536

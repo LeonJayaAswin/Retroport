@@ -51,7 +51,7 @@ void command(int id){
  auto g=library.game();auto file=g?g->current():nullptr;
  flash();
  if(id==1){work(choose(mainWindow),true);return;}
- if(id==2&&g&&!g->ready){
+ if(g&&(id==8||(id==2&&!g->ready))){
   auto player=self.parent_path()/"RetroPortPlayer.exe";
   require(available(g->source)&&available(player),"Missing original disc or RetroPort player.");
   auto args=L"\""+g->source.wstring()+L"\" "+wide(g->id);

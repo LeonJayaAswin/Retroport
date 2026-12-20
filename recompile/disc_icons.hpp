@@ -1,8 +1,10 @@
 #pragma once
 // Identify rendered PS1 glyphs by their quantized luminance. No game
 // textures are stored. Scan the original 320x240 grid before drawing UI.
+#include "prompt_model.hpp"
+#include "teach.hpp"
 namespace discIcons {
-struct Glyph {int x,y,id;};
+struct Glyph {int x,y,id,w=12,h=11;};
 vector<Glyph> hits;
 int action(uint32_t hash){
  switch(hash){
@@ -19,7 +21,7 @@ int action(uint32_t hash){
  default:return -1;
  }
 }
-void detect(const vector<unsigned>& image,int W,int H,unsigned w,unsigned h){
+void exact(const vector<unsigned>& image,int W,int H,unsigned w,unsigned h){
  hits.clear();
  if(w!=320||h!=240||W<320||H<240)return;
  static uint8_t values[240][320];
@@ -41,6 +43,20 @@ void detect(const vector<unsigned>& image,int W,int H,unsigned w,unsigned h){
   if(id>=0){hits.push_back({x,y,id});x+=11;}
  }
 }
+void detect(const vector<unsigned>& image,int W,int H,unsigned w,unsigned h){
+ exact(image,W,H,w,h);
+ auto add=[](Glyph g){
+  for(auto& a:hits)if(g.x<a.x+a.w&&a.x<g.x+g.w&&g.y<a.y+a.h&&a.y<g.y+g.h)return;
+  hits.push_back(g);
+ };
+ for(auto it=teach::samples.rbegin();it!=teach::samples.rend();++it){
+  auto& a=*it;
+  if(teach::matches(image,W,H,a))add({a.x*320/10000,a.y*240/10000,a.id,max(1,a.w*320/10000),max(1,a.h*240/10000)});
+ }
+ for(auto b:promptModel::locate(image,W,H,w,h))
+  add({b.x*320/int(w),b.y*240/int(h),b.id,(b.w*320+int(w)-1)/int(w),(b.h*240+int(h)-1)/int(h)});
+ sort(hits.begin(),hits.end(),[](Glyph a,Glyph b){return a.y==b.y?a.x<b.x:a.y<b.y;});
+}
 void paint(){
  using namespace keysUI;
  auto& ui=overlay;
@@ -48,7 +64,7 @@ void paint(){
  for(auto g:hits){
   // Erase the original footprint before drawing the new button, even
   // for the rounded corners and the shadow under a face button.
-  RECT r{g.x*ui.W/320,g.y*ui.H/240,((g.x+12)*ui.W+319)/320,((g.y+11)*ui.H+239)/240};
+  RECT r{g.x*ui.W/320,g.y*ui.H/240,((g.x+g.w)*ui.W+319)/320,((g.y+g.h)*ui.H+239)/240};
   FillRect(ui.dc,&r,(HBRUSH)GetStockObject(BLACK_BRUSH));
  }
  for(auto g:hits){
@@ -61,8 +77,8 @@ void paint(){
   SIZE size{};GetTextExtentPoint32A(ui.dc,name.c_str(),int(name.size()),&size);
   int height=min(28,ui.H/20-3);
   int width=face?height:max(height,int(size.cx)+14+(mouse?19:0));
-  int x=g.x*ui.W/320,y=(g.y+5)*ui.H/240;
-  if(lastY==g.y)x=max(x,end+7);
+  int x=g.x*ui.W/320,y=clamp((g.y+g.h/2)*ui.H/240,height/2,ui.H-height/2);
+  if(lastY>=0&&abs(lastY-g.y)<5)x=max(x,end+7);
   x=min(x,ui.W-width);lastY=g.y;end=x+width;
   auto color=!face?RGB(238,235,227):key==4096?RGB(117,230,126):key==8192?RGB(255,115,115):key==16384?RGB(114,189,255):RGB(255,215,94);
   ui.box(x,y-height/2,width,height,color,face?height:6);

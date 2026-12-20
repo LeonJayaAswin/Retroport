@@ -1,0 +1,22 @@
+Disc D:\Projects\Retroport\Retroport\games\MyFate\hellocpp.bin
+Vulkan: NVIDIA GeForce RTX 5050 Laptop GPU
+No PlayStation BIOS file found - add for better compatibility
+fps=60 audio=44100 device=1 card=131072
+0 256x240 visible=0 hash=2649822504306081792
+PASS: F1 keyboard, mouse, RT, reset
+119 replacements=0 xbox=1 cross=1
+239 320x240 visible=11533 hash=2460017475025478344
+239 replacements=0 xbox=1 cross=1
+359 320x240 visible=11533 hash=2460017475025478344
+359 replacements=0 xbox=1 cross=1
+479 320x240 visible=11533 hash=2460017475025478344
+479 replacements=0 xbox=1 cross=1
+599 320x240 visible=11317 hash=4748189296811262168
+599 replacements=0 xbox=1 cross=1
+719 320x240 visible=11211 hash=10617528206388575952
+719 replacements=0 xbox=1 cross=1
+839 320x240 visible=11211 hash=10617528206388575952
+839 replacements=0 xbox=1 cross=1
+959 320x240 visible=11211 hash=10617528206388575952
+959 replacements=0 xbox=1 cross=1
+frames=960 video callbacks=824 changes=3 audioFrames=705536

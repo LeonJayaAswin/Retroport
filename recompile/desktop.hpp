@@ -13,6 +13,7 @@ const Button buttons[]={
  {1,862,17,166,44,L"Import game"},{2,316,334,164,46,L"Export EXE"},
  {3,316,334,164,46,L"Play"},{4,674,334,166,46,L"View profile"},{5,492,334,170,46,L"Open folder"},
  {6,205,91,29,30,L"Previous games"},{7,237,91,29,30,L"More games"},
+ {8,852,397,176,38,L"Play disc"},
  {15,852,334,176,46,L"Delete game"},
  {10,17,137,250,79,L"Game 1"},{11,17,224,250,79,L"Game 2"},{12,17,311,250,79,L"Game 3"},
  {13,17,398,250,79,L"Game 4"},{14,17,485,250,79,L"Game 5"},
@@ -32,6 +33,7 @@ void syncUI(){
   bool show=true,enable=true;
   wstring label=b.name;
   if(b.id==2){show=!file||!file->live;enable=g&&available(g->source)&&(g->ready||available(self.parent_path()/"RetroPortPlayer.exe"));}
+  if(b.id==8){show=g&&g->ready;enable=show&&available(g->source)&&available(self.parent_path()/"RetroPortPlayer.exe");}
   if(b.id==15)enable=g!=nullptr;
   if(b.id==3)show=enable=file&&file->live;
   if(b.id==4)enable=g&&available(g->profile());
@@ -100,6 +102,8 @@ void paintButton(Canvas& c,int id,int w,int h,bool enabled,bool pushed,bool focu
   c.text(78,12,167,28,row.title,16,fg,true);
   int count=row.count();
   c.text(78,40,165,23,count?L"Ready to play":row.ready?L"Not exported":L"Disc player",14,active?0xccc1f4:muted);
+ }else if(id==8){
+  c.box(0,0,w,h,hot?0x37394a:raised,9);c.text(0,0,w,h,L"Play disc",16,enabled?mint:muted,true,1);
  }else if(id==15){
   c.box(0,0,w,h,hot?0x59303e:0x34232e,9);
   c.text(0,0,w,h,L"Delete game",16,enabled?0xffadbc:muted,true,1);

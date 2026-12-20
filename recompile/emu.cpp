@@ -68,6 +68,7 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,LPWSTR,int){
     ifstream steps{Path(args[5])};Step step;
     while(steps>>step.start>>step.end>>step.mask)script.push_back(step);
     testDir=testDir/"icons";
+    if(n>=7&&wstring(args[6])==L"--model")testDir=self.parent_path()/"tests"/"compat"/gameID;
    }
    fs::create_directories(testDir);
    logFile.open(testDir/"compat-test.log");

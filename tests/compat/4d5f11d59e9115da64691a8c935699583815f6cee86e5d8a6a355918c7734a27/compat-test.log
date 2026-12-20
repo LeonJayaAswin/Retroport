@@ -1,0 +1,22 @@
+Disc D:\Projects\Retroport\Retroport\games\Tetrade\TETRADE_PSX.bin
+Vulkan: NVIDIA GeForce RTX 5050 Laptop GPU
+No PlayStation BIOS file found - add for better compatibility
+fps=60 audio=44100 device=1 card=131072
+0 320x240 visible=0 hash=2649822504306081792
+PASS: F1 keyboard, mouse, RT, reset
+119 replacements=0 xbox=1 cross=1
+239 320x240 visible=30053 hash=15474983378102927528
+239 replacements=0 xbox=1 cross=1
+359 320x240 visible=30053 hash=70883938041278480
+359 replacements=0 xbox=1 cross=1
+479 320x240 visible=30053 hash=5516885798479808368
+479 replacements=0 xbox=1 cross=1
+599 320x240 visible=30053 hash=18097167425099178152
+599 replacements=0 xbox=1 cross=1
+719 320x240 visible=30053 hash=15556055330713177896
+719 replacements=0 xbox=1 cross=1
+839 320x240 visible=30053 hash=9448113330665854664
+839 replacements=0 xbox=1 cross=1
+959 320x240 visible=30053 hash=4599195412569100808
+959 replacements=0 xbox=1 cross=1
+frames=960 video callbacks=817 changes=7 audioFrames=705536
