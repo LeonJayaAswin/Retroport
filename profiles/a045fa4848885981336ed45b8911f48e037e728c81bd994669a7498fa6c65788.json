@@ -3,6 +3,10 @@
     "image_bytes": 2857680,
     "track": "hellocpp.bin",
     "cue_recovered": false,
+    "cue_file": "hellocpp.cue",
+    "audio_tracks": 0,
+    "track_start": 0,
+    "sector_skip": 24,
     "boot": "TEMPLATE.EXE",
     "boot_sector": 24,
     "boot_bytes": 45056,
@@ -936,9 +940,10 @@
   "exportable": false,
   "adapter": null,
   "blockers": [
+    "Unsupported MIPS instruction 40046000 at 800148e4",
     "No validated native game loop or SDK adapter",
-    "Requires disc asset loading",
     "Requires model rendering"
   ],
-  "hooks": {}
+  "hooks": {},
+  "library_id": "a045fa4848885981336ed45b8911f48e037e728c81bd994669a7498fa6c65788"
 }

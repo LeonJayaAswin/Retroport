@@ -3,6 +3,8 @@
     "image_bytes": 3196368,
     "track": "TETRADE_PSX.bin",
     "cue_recovered": false,
+    "cue_file": "TETRADE_PSX.cue",
+    "audio_tracks": 0,
     "track_start": 0,
     "sector_skip": 24,
     "boot": "TETRADE.EXE",

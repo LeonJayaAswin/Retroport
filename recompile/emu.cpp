@@ -45,11 +45,13 @@ string resolveImage(){
    Path bin=source.parent_path()/fs::u8path(leaf);
    if(leaf.empty()||!fs::is_regular_file(bin))bin=Path(source).replace_extension(".bin");
    require(fs::canonical(bin).parent_path()==fs::canonical(source.parent_path()),"Missing local track");
-   require(lower(bin.extension().string())==".bin"||lower(bin.extension().string())==".iso","Invalid local track");
+   require(lower(bin.extension().string())==".bin"||lower(bin.extension().string())==".iso"||lower(bin.extension().string())==".img","Invalid local track");
    source=bin;
   }
  }
- inputs(source,kind);
+ if(lower(source.extension().string())==".img"){
+  require(fs::is_regular_file(source)&&fs::file_size(source)>=32768,"Missing or incomplete IMG");
+ }else inputs(source,kind);
  return source.u8string();
 }
 #include "disc_icons.hpp"

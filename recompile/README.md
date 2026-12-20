@@ -24,6 +24,10 @@ F1 opens the binding menu and pauses gameplay. Click a binding or select it with
 
 Build the player with recompile/emu.ps1 and the library with recompile/studio.ps1. The latter writes RetroPortNative.exe. Install it as RetroPort.exe next to the player. Native exports continue to use the compiler separately.
 
+## Import a folder
+
+Click **Import folder**, press **Ctrl+Shift+O**, or drag one folder onto the library. RetroPort searches subfolders for CUE, BIN, ISO, IMG and PS-X EXE files. Leave the original folder in place. Complete sheets take precedence over loose tracks. Separate discs are listed individually and matching library IDs reuse existing entries. For a stale single-track CUE, a matching local filename or a single independently verified data image can recover playback. Missing audio, ambiguous references and archives may need attention. Check recompile/build.log for skipped items immediately after the scan. Ctrl+O still imports an individual file.
+
 ## Game library
 
 Select a game on the left. Choose **Export EXE** once, then **Play** whenever you want. The app keeps a single Windows game per PS1 payload and reuses that EXE on repeat imports. **Open folder** shows the selected Windows game or its source if you haven't exported yet. Drop a PS1 file onto the window or press Ctrl+O to import.

@@ -16,17 +16,41 @@
 
 #include "desktop.hpp"
 #include <commctrl.h>
+#include <shobjidl.h>
+Path chooseFolder(HWND owner){
+ IFileOpenDialog* picker=nullptr;
+ require(SUCCEEDED(CoCreateInstance(CLSID_FileOpenDialog,nullptr,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&picker))),"Cannot open folder picker");
+ DWORD opts=0;picker->GetOptions(&opts);
+ picker->SetOptions(opts|FOS_PICKFOLDERS|FOS_FORCEFILESYSTEM|FOS_PATHMUSTEXIST|FOS_NOCHANGEDIR);
+ picker->SetTitle(L"Select a PS1 game folder");picker->SetOkButtonLabel(L"Import folder");
+ Path path;
+ if(SUCCEEDED(picker->Show(owner))){
+  IShellItem* item=nullptr;
+  if(SUCCEEDED(picker->GetResult(&item))){
+   PWSTR name=nullptr;
+   if(SUCCEEDED(item->GetDisplayName(SIGDN_FILESYSPATH,&name))){path=name;CoTaskMemFree(name);}
+   item->Release();
+  }
+ }
+ picker->Release();return path;
+}
+void addScan(const Scan& scan){
+ for(auto it=scan.games.rbegin();it!=scan.games.rend();++it)library.import(it->first,it->second);
+ auto msg=to_wstring(scan.games.size())+L" disc(s) linked";
+ if(!scan.warning.empty())msg+=L". Skipped "+wide(scan.warning);
+ flash(msg,!scan.warning.empty());
+}
 
 Path choose(HWND h){
  wchar_t buf[4096]{};
  OPENFILENAMEW box{sizeof(box)};box.hwndOwner=h;box.lpstrFile=buf;box.nMaxFile=4096;
- box.lpstrFilter=L"PS1 games\0*.cue;*.bin;*.iso;*.exe\0";
+ box.lpstrFilter=L"PS1 games\0*.cue;*.bin;*.iso;*.img;*.exe\0";
  auto initial=self.parent_path()/"games";box.lpstrInitialDir=initial.c_str();
  box.Flags=OFN_NOCHANGEDIR|OFN_PATHMUSTEXIST|OFN_FILEMUSTEXIST;
  if(GetOpenFileNameW(&box))return buf;
  return {};
 }
-struct Result{Path path;bool importing;Analysis analysis;string error;};
+struct Result{Path path;bool importing;Analysis analysis;string error;Scan scan;};
 void work(Path path,bool importing){
  if(path.empty()||busy)return;
  auto source=importing?path:library.game()->source;
@@ -36,7 +60,8 @@ void work(Path path,bool importing){
  thread([source,path,importing]{
   auto result=new Result{path,importing};
   try{
-   if(importing)result->analysis=analyzeGame(path);
+   if(importing&&fs::is_directory(path))analyzeGame(path,&result->scan);
+   else if(importing)result->analysis=analyzeGame(path);
    else{
     auto check=analyzeGame(source);
     require(check.ready&&(check.profile.empty()?tet:Path(check.profile).stem().string())==library.game()->id,"Source changed. Please import this game again.");
@@ -50,6 +75,7 @@ void command(int id){
  if(busy)return;
  auto g=library.game();auto file=g?g->current():nullptr;
  flash();
+ if(id==9){work(chooseFolder(mainWindow),true);return;}
  if(id==1){work(choose(mainWindow),true);return;}
  if(g&&(id==8||(id==2&&!g->ready))){
   auto player=self.parent_path()/"RetroPortPlayer.exe";
@@ -132,6 +158,7 @@ LRESULT CALLBACK studio(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_APP:{
   busy=false;unique_ptr<Result> result((Result*)l);
   if(!result->error.empty())flash(wide(result->error),true);
+  else if(!result->scan.games.empty())addScan(result->scan);
   else if(result->importing){
    library.import(result->path,result->analysis);
    auto& g=*library.game();
@@ -150,6 +177,7 @@ LRESULT CALLBACK studio(HWND h,UINT m,WPARAM w,LPARAM l){
  return DefWindowProcW(h,m,w,l);
 }
 int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,LPWSTR,int){
+ CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED);
  SetProcessDPIAware();
  wchar_t path[32768];GetModuleFileNameW(nullptr,path,32768);self=path;
  int argc;auto args=CommandLineToArgvW(GetCommandLineW(),&argc);
@@ -157,9 +185,11 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,LPWSTR,int){
  try{
   if(argc==3&&wstring(args[1])==L"--analyze"){auto a=analyzeGame(fs::absolute(args[2]));return a.ready?0:2;}
   library.load();
+  Path startupFolder;
   if(argc==3&&wstring(args[1])==L"--import"){
-   auto src=fs::absolute(args[2]);auto result=analyzeGame(src);
-   library.import(src,result);
+   auto src=fs::absolute(args[2]);
+   if(fs::is_directory(src))startupFolder=src;
+   else library.import(src,analyzeGame(src));
   }
   if(cli){
    auto source=fs::absolute(args[2]),dest=fs::absolute(args[3]);auto a=analyzeGame(source);
@@ -184,8 +214,9 @@ int WINAPI wWinMain(HINSTANCE inst,HINSTANCE,LPWSTR,int){
   RegisterClassW(&c);
   auto h=CreateWindowW(c.lpszClassName,L"RetroPort  |  Game library",style,workArea.left+(sw-width)/2,workArea.top+(sh-height)/2,width,height,nullptr,nullptr,inst,nullptr);
   require(h,"Could not start RetroPort.");
+  if(!startupFolder.empty())work(startupFolder,true);
   MSG msg;while(GetMessageW(&msg,nullptr,0,0)>0){
-   if(msg.message==WM_KEYDOWN&&msg.wParam=='O'&&GetKeyState(VK_CONTROL)<0){command(1);continue;}
+   if(msg.message==WM_KEYDOWN&&msg.wParam=='O'&&GetKeyState(VK_CONTROL)<0){command(GetKeyState(VK_SHIFT)<0?9:1);continue;}
    if(msg.message==WM_KEYDOWN&&msg.wParam==VK_RETURN&&GetDlgCtrlID(msg.hwnd)>0){SendMessageW(msg.hwnd,BM_CLICK,0,0);continue;}
    if(!IsDialogMessageW(h,&msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}
   }

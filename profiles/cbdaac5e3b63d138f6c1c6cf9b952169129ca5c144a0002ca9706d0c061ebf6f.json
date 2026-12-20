@@ -3,6 +3,8 @@
     "image_bytes": 616494480,
     "track": "SILENT HILL NTSC (ESP).bin",
     "cue_recovered": true,
+    "cue_file": "SILENT HILL NTSC (ESP).cue",
+    "audio_tracks": 0,
     "track_start": 0,
     "sector_skip": 24,
     "boot": "SLUS_007.07",

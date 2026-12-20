@@ -75,7 +75,11 @@ def build(src,dst,log):
 if __name__=='__main__':
     with (here/'build.log').open('w') as log:
         try:
-            if sys.argv[1]=='--inspect':
+            if sys.argv[1]=='--folder':
+                import folder_scan
+                for error in folder_scan.write_report(Path(sys.argv[2]),Path(sys.argv[3])):
+                    print(error,file=log)
+            elif sys.argv[1]=='--inspect':
                 p,_,dest=profiles.save(sys.argv[2])
                 out=Path(sys.argv[3])
                 label=p['adapter'] or 'Unrecognized PS1 build'

@@ -3,6 +3,8 @@
     "image_bytes": 2490768,
     "track": "template.bin",
     "cue_recovered": false,
+    "cue_file": "template.cue",
+    "audio_tracks": 0,
     "track_start": 0,
     "sector_skip": 24,
     "boot": "TEMPLATE.EXE",

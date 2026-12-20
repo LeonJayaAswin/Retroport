@@ -54,20 +54,38 @@ bool toolchain(){
  return fs::exists(dir/"recompile"/"rebuild.py")&&fs::exists(dir/"tools"/"llvm-mingw-20261215-ucrt-x86_64"/"bin"/"clang++.exe");
 }
 struct Analysis{bool ready=false;string summary,hint,profile,payload,cue;};
-Analysis analyzeGame(Path source){
+struct Scan{vector<pair<Path,Analysis>> games;string warning;};
+Analysis analyzeGame(Path source,Scan* batch=nullptr){
  if(!toolchain()){
+  require(!batch,"Folder scan requires the RetroPort tools folder.");
   inspect(source);return {true,"Tetrade / offline profile","Portable build uses cached native code.",""};
  }
  wchar_t folder[MAX_PATH],path[MAX_PATH];
  require(GetTempPathW(MAX_PATH,folder)&&GetTempFileNameW(folder,L"rpa",0,path),"Cannot create profile status file.");
  auto dir=self.parent_path();
- wstring command=L"python.exe -I \""+(dir/"recompile"/"rebuild.py").wstring()+L"\" --inspect \""+source.wstring()+L"\" \""+path+L"\"";
+ wstring command=L"python.exe -I \""+(dir/"recompile"/"rebuild.py").wstring()+(batch?L"\" --folder \"":L"\" --inspect \"")+source.wstring()+L"\" \""+path+L"\"";
  STARTUPINFOW info{sizeof(info)};PROCESS_INFORMATION pi{};
  if(!CreateProcessW(nullptr,command.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,nullptr,dir.c_str(),&info,&pi)){
   DeleteFileW(path);throw runtime_error("Python is required for automatic profiles.");
  }
  WaitForSingleObject(pi.hProcess,INFINITE);CloseHandle(pi.hThread);CloseHandle(pi.hProcess);
  ifstream stream{Path(path)};Analysis result;string state;
+ if(batch){
+  string line;getline(stream,line);
+  if(line.empty()){stream.close();DeleteFileW(path);throw runtime_error("Folder analysis failed. Check recompile/build.log.");}
+  auto count=stoul(line);getline(stream,batch->warning);
+  for(size_t i=0;i<count;i++){
+   Analysis a;getline(stream,line);auto rel=fs::u8path(line);
+   require(!rel.empty()&&!rel.has_root_path()&&*rel.begin()!=L"..","Invalid disc path.");
+   getline(stream,state);a.ready=state=="1";
+   getline(stream,a.profile);getline(stream,a.payload);getline(stream,a.hint);
+   require(bool(stream),"Incomplete folder scan");
+   batch->games.emplace_back(source/rel,a);
+  }
+  stream.close();DeleteFileW(path);
+  require(count!=0,batch->warning);
+  return {};
+ }
  getline(stream,state);getline(stream,result.summary);getline(stream,result.hint);getline(stream,result.profile);getline(stream,result.payload);getline(stream,result.cue);
  stream.close();DeleteFileW(path);
  require(!result.summary.empty(),"Analysis failed. Check recompile/build.log.");

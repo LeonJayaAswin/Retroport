@@ -10,7 +10,7 @@ wstring notice;
 bool warning=false;
 struct Button{int id,x,y,w,h;const wchar_t* name;};
 const Button buttons[]={
- {1,862,17,166,44,L"Import game"},{2,316,334,164,46,L"Export EXE"},
+ {9,665,17,184,44,L"Import folder"},{1,862,17,166,44,L"Import file"},{2,316,334,164,46,L"Export EXE"},
  {3,316,334,164,46,L"Play"},{4,674,334,166,46,L"View profile"},{5,492,334,170,46,L"Open folder"},
  {6,205,91,29,30,L"Previous games"},{7,237,91,29,30,L"More games"},
  {8,852,397,176,38,L"Play disc"},
@@ -20,7 +20,7 @@ const Button buttons[]={
 };
 int px(int n){return int(n*zoom+.5f);}
 int theme(Game* g){return !g?3:g->id==pong?1:g->id==variantId?2:g->id==tet?0:3;}
-wstring wide(string s){return wstring(s.begin(),s.end());}
+wstring wide(string s){return fs::u8path(s).wstring();}
 bool available(Path p){error_code ec;return fs::is_regular_file(p,ec);}
 void flash(wstring msg=L"",bool error=false){notice=msg;warning=error;}
 void reveal(){
@@ -59,7 +59,7 @@ void paintPage(Canvas& c){
  c.line(231,26,231,52,edge);c.text(249,18,350,42,L"PlayStation   /   Windows x64",15,muted);
  c.text(24,86,171,41,L"Library  ·  "+to_wstring(library.games.size()),20,fg,true);
  if(library.games.empty())c.text(24,140,234,50,L"No games imported",15,muted);
- c.box(18,585,248,70,0x1d1f2d,11);c.text(33,593,220,25,L"Drop a PS1 file here",15,fg,true);
+ c.box(18,585,248,70,0x1d1f2d,11);c.text(33,593,220,25,L"Drop a folder or disc",15,fg,true);
  c.text(33,620,219,24,L"CUE   /   BIN   /   ISO   /   EXE",13,muted);
  c.cover(316,103,712,211,theme(g),false);
  c.text(343,123,410,29,L"P L A Y S T A T I O N    /    0 1",12,0xe0d2ff,true);
@@ -102,6 +102,8 @@ void paintButton(Canvas& c,int id,int w,int h,bool enabled,bool pushed,bool focu
   c.text(78,12,167,28,row.title,16,fg,true);
   int count=row.count();
   c.text(78,40,165,23,count?L"Ready to play":row.ready?L"Not exported":L"Disc player",14,active?0xccc1f4:muted);
+ }else if(id==9){
+  c.box(0,0,w,h,hot?0x37394a:raised,9);c.text(0,0,w,h,L"Import folder",16,enabled?mint:muted,true,1);
  }else if(id==8){
   c.box(0,0,w,h,hot?0x37394a:raised,9);c.text(0,0,w,h,L"Play disc",16,enabled?mint:muted,true,1);
  }else if(id==15){
@@ -117,7 +119,7 @@ void paintButton(Canvas& c,int id,int w,int h,bool enabled,bool pushed,bool focu
   if(id==2&&g&&!g->ready)c.poly({{28,15},{28,31},{41,23}},ink);
   else if(id==2){c.line(27,15,27,28,ink,2);c.line(21,22,27,28,ink,2);c.line(27,28,33,22,ink,2);c.line(19,32,35,32,ink,2);}
   if(id==5){c.box(23,17,20,14,ink,2);c.box(23,14,9,7,ink,2);}
-  const wchar_t* labels[]={L"",L"Import game",L"Export EXE",L"Play",L"View profile",L"Open folder",L"‹",L"›",L"‹",L"›"};
+  const wchar_t* labels[]={L"",L"Import file",L"Export EXE",L"Play",L"View profile",L"Open folder",L"‹",L"›",L"‹",L"›"};
   int left=id<=5&&id!=4?23:0;c.text(left,0,w-left,h,id==2&&g&&!g->ready?L"Play disc":labels[id],id>5?22:16,ink,true,1);
  }
  if(focused)c.line(12,h-3,w-12,h-3,lilac,2);
