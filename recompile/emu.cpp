@@ -22,7 +22,8 @@ Path source, testDir;
 string gameID;
 struct Step{int start,end,mask;};
 vector<Step> script;
-string saveTest;
+string saveTest,slotTest;
+bool resumeGame=false,loadBrowser=false;
 int limitFrames=1800;
 string resolveImage(){
  uint64_t kind;
@@ -63,12 +64,19 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,LPWSTR,int){
   require(n>=3,"Choose a game from RetroPort.");
   self=fs::absolute(args[0]);source=fs::absolute(args[1]);gameID=Path(args[2]).string();
   require(!gameID.empty()&&gameID.size()<=64&&gameID.find_first_not_of("0123456789abcdef")==string::npos,"Invalid library ID");
+  resumeGame=n>=4&&wstring(args[3])==L"--continue";
+  loadBrowser=n>=4&&wstring(args[3])==L"--slots";
   testing=n>=4&&wstring(args[3])==L"--test";
   if(testing){
    if(n>=5)limitFrames=stoi(args[4]);
    testDir=self.parent_path()/"tests"/"compat"/source.extension().string().substr(1);
    if(n>=6){
     ifstream steps{Path(args[5])};Step step;
+    if(n>=8&&wstring(args[6])==L"--slot-test"){
+     slotTest=Path(args[7]).string();
+     require(slotTest=="write"||slotTest=="read","Invalid slot test");
+     resumeGame=slotTest=="read";
+    }
     if(n>=8&&wstring(args[6])==L"--save-test"){
      saveTest=Path(args[7]).string();
      require(saveTest=="write"||saveTest=="read","Invalid save test");
@@ -78,8 +86,9 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,LPWSTR,int){
     if(n>=7&&wstring(args[6])==L"--model")testDir=self.parent_path()/"tests"/"compat"/gameID;
    }
    if(!saveTest.empty())testDir=self.parent_path()/"tests"/"saves"/gameID;
+   if(!slotTest.empty())testDir=self.parent_path()/"tests"/"slots"/gameID;
    fs::create_directories(testDir);
-   logFile.open(testDir/(saveTest.empty()?"compat-test.log":saveTest+".log"));
+   logFile.open(testDir/(!slotTest.empty()?slotTest+".log":saveTest.empty()?"compat-test.log":saveTest+".log"));
   }
   HANDLE lock=testing?nullptr:CreateMutexW(nullptr,FALSE,(L"Local\\RetroPortDisc-"+Path(gameID).wstring()).c_str());
   require(testing||(lock&&GetLastError()!=ERROR_ALREADY_EXISTS),"This disc is already running.");

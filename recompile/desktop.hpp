@@ -1,4 +1,5 @@
 #include "library.hpp"
+#include "slots.hpp"
 #include "art.hpp"
 #include <shellapi.h>
 constexpr int W=1060,H=678;
@@ -13,6 +14,7 @@ const Button buttons[]={
  {9,665,17,184,44,L"Import folder"},{1,862,17,166,44,L"Import file"},{2,316,334,164,46,L"Export EXE"},
  {3,316,334,164,46,L"Play"},{4,674,334,166,46,L"View profile"},{5,492,334,170,46,L"Open folder"},
  {6,205,91,29,30,L"Previous games"},{7,237,91,29,30,L"More games"},
+ {16,492,397,170,38,L"Continue"},{17,674,397,166,38,L"Load save"},
  {8,852,397,176,38,L"Play disc"},
  {15,852,334,176,46,L"Delete game"},
  {10,17,137,250,79,L"Game 1"},{11,17,224,250,79,L"Game 2"},{12,17,311,250,79,L"Game 3"},
@@ -28,12 +30,14 @@ void reveal(){
 }
 void syncUI(){
  auto g=library.game();auto file=g?g->current():nullptr;
+ bool saved=g&&available(g->source)&&slots::latest(library.db.parent_path()/"Cards",g->id)>=0;
  for(auto b:buttons){
   auto h=GetDlgItem(mainWindow,b.id);
   bool show=true,enable=true;
   wstring label=b.name;
   if(b.id==2){show=!file||!file->live;enable=g&&available(g->source)&&(g->ready||available(self.parent_path()/"RetroPortPlayer.exe"));}
   if(b.id==8){show=g&&g->ready;enable=show&&available(g->source)&&available(self.parent_path()/"RetroPortPlayer.exe");}
+  if(b.id==16||b.id==17){show=g!=nullptr;enable=saved&&available(self.parent_path()/"RetroPortPlayer.exe");}
   if(b.id==15)enable=g!=nullptr;
   if(b.id==3)show=enable=file&&file->live;
   if(b.id==4)enable=g&&available(g->profile());
@@ -106,6 +110,9 @@ void paintButton(Canvas& c,int id,int w,int h,bool enabled,bool pushed,bool focu
   c.box(0,0,w,h,hot?0x37394a:raised,9);c.text(0,0,w,h,L"Import folder",16,enabled?mint:muted,true,1);
  }else if(id==8){
   c.box(0,0,w,h,hot?0x37394a:raised,9);c.text(0,0,w,h,L"Play disc",16,enabled?mint:muted,true,1);
+ }else if(id==16||id==17){
+  c.box(0,0,w,h,enabled?(hot?0x3b4e50:0x233738):0x1c1e29,9);
+  c.text(0,0,w,h,id==16?L"Continue":L"Load save",16,enabled?mint:muted,true,1);
  }else if(id==15){
   c.box(0,0,w,h,hot?0x59303e:0x34232e,9);
   c.text(0,0,w,h,L"Delete game",16,enabled?0xffadbc:muted,true,1);

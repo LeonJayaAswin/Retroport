@@ -1,6 +1,7 @@
 #pragma once
+#include "slots.hpp"
 namespace playerSave {
-enum {Strip=701,Write=702,Read=703,Previous=704};
+enum {Strip=701,Write=702,Read=703,Previous=704,ChooseSave,ChooseLoad,StoreSlot,LoadSlot};
 int request=0;
 bool strip=false,refresh=false;
 HMENU menu=nullptr;
@@ -16,12 +17,15 @@ void command(int id){
   }
   strip=!strip;refresh=true;
   CheckMenuItem(menu,Strip,MF_BYCOMMAND|(strip?MF_CHECKED:MF_UNCHECKED));
- }else if(id>=Write&&id<=Previous)request=id;
+ }else if(id>=Write&&id<=ChooseLoad)request=id;
 }
 HMENU create(){
  strip=GetPrivateProfileIntW(L"Display",L"Strip",0,keysUI::config.c_str())!=0;
  menu=CreateMenu();
  auto saves=CreatePopupMenu(),view=CreatePopupMenu();
+ AppendMenuW(saves,MF_STRING,ChooseSave,L"Save to slot...\tF6");
+ AppendMenuW(saves,MF_STRING,ChooseLoad,L"Load from slot...\tF7");
+ AppendMenuW(saves,MF_SEPARATOR,0,nullptr);
  AppendMenuW(saves,MF_STRING,Write,L"Quick save\tF5");
  AppendMenuW(saves,MF_STRING,Read,L"Load quick save\tF9");
  AppendMenuW(saves,MF_STRING,Previous,L"Load previous quick save");
@@ -92,17 +96,24 @@ struct State {
   require(serialize(data.data(),size),"Core failed to capture state.");
   return data;
  }
- void write(){
+ void write(const vector<unsigned>& image,int W,int H){
   auto data=capture();
   auto hash=fingerprint(data.data(),size);
   data.insert(data.end(),identity.begin(),identity.end());
   data.insert(data.end(),(char*)&hash,(char*)&hash+sizeof(hash));
+  require(W>0&&H>0&&image.size()==size_t(W)*H,"No frame for preview.");
+  for(int y=0;y<slots::th;++y)for(int x=0;x<slots::tw;++x){
+   auto pixel=image[(y*H/slots::th)*W+x*W/slots::tw];
+   auto bytes=reinterpret_cast<const char*>(&pixel);
+   data.insert(data.end(),bytes,bytes+4);
+  }
   commit(file,data.data(),data.size());
  }
  void read(bool previous,char* card,size_t length){
   Path path=previous?backup(file):file;
   require(fs::exists(path),previous?"No previous quick save.":"No quick save yet. Press F5 first.");
-  require(size&&size<=64*1024*1024&&fs::file_size(path)==size+identity.size()+8,"Incompatible or incomplete save.");
+  auto lengthOnDisk=fs::file_size(path),base=size+identity.size()+8;
+  require(size&&size<=64*1024*1024&&(lengthOnDisk==base||lengthOnDisk==base+slots::bytes),"Incompatible or incomplete save.");
   vector<char> data(size);
   string tag(identity.size(),0);
   uint64_t check=0;

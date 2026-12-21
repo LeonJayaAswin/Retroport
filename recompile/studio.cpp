@@ -77,10 +77,12 @@ void command(int id){
  flash();
  if(id==9){work(chooseFolder(mainWindow),true);return;}
  if(id==1){work(choose(mainWindow),true);return;}
- if(g&&(id==8||(id==2&&!g->ready))){
+ if(g&&(id==16||id==17||id==8||(id==2&&!g->ready))){
   auto player=self.parent_path()/"RetroPortPlayer.exe";
   require(available(g->source)&&available(player),"Missing original disc or RetroPort player.");
   auto args=L"\""+g->source.wstring()+L"\" "+wide(g->id);
+  if(id==16)args+=L" --continue";
+  if(id==17)args+=L" --slots";
   require((INT_PTR)ShellExecuteW(mainWindow,L"open",player.c_str(),args.c_str(),player.parent_path().c_str(),SW_SHOW)>32,"Unable to open disc player.");
   return;
  }
@@ -137,6 +139,7 @@ LRESULT CALLBACK studio(HWND h,UINT m,WPARAM w,LPARAM l){
   }
   DragAcceptFiles(h,TRUE);reveal();syncUI();return 0;
  }
+ case WM_ACTIVATE:if(LOWORD(w)!=WA_INACTIVE&&mainWindow&&!busy)syncUI();break;
  case WM_DROPFILES:{
   HDROP drop=(HDROP)w;wchar_t path[32768]{};
   DragQueryFileW(drop,0,path,32768);DragFinish(drop);work(path,true);return 0;

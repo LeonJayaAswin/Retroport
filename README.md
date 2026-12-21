@@ -87,7 +87,7 @@ For a snapshot, use **Saves → Quick save**. After reopening the same disc, use
 
 | Location | Contents |
 | --- | --- |
-| `%LOCALAPPDATA%\RetroPort\Cards\` | Per-disc memory cards (`.mcr`), snapshots (`.quick`), previous versions (`.bak`), controls (`.ini`), and taught icons (`.icons`) |
+| `%LOCALAPPDATA%\RetroPort\Cards\` | Per-disc memory cards (`.mcr`), snapshots (`.quick`, `.slot1` through `.slot5`), previous versions (`.bak`), controls (`.ini`), and taught icons (`.icons`) |
 | `%LOCALAPPDATA%\RetroPort\` | Library index for this installation and native game settings |
 | `profiles/` | Generated game analysis reports |
 | `exports/` | Standalone Windows builds, organized by game |

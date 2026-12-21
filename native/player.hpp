@@ -62,6 +62,7 @@ size_t audio(const int16_t* p,size_t n){sound->push(p,n);return n;}
 void sample(int16_t l,int16_t r){static int16_t buf[1024];static int i=0;buf[i++]=l;buf[i++]=r;if(i==1024){audio(buf,512);i=0;}}
 #ifdef RP_EMU
 #include "../recompile/player_save.hpp"
+#include "../recompile/slot_browser.hpp"
 vector<unsigned> picture;
 unsigned lastWidth=0,lastHeight=0;
 void poll(){}
@@ -74,7 +75,8 @@ void renderOverlay(){
  auto& ui=keysUI::overlay;
  GdiFlush();
  memcpy(ui.screen,picture.data(),picture.size()*4);
- if(teach::active)teach::paint();
+ if(playerSave::browser)playerSave::drawBrowser();
+ else if(teach::active)teach::paint();
  else{discIcons::paint();ui.paint();playerSave::draw();playerSave::refresh=false;}
  for(size_t i=0;i<size_t(ui.W)*ui.H;i++){
   auto c=ui.screen[i];
@@ -154,7 +156,12 @@ void video(const void* data,unsigned w,unsigned h,size_t pitch){
 }
 LRESULT CALLBACK playProc(HWND h,UINT m,WPARAM w,LPARAM l){
 #ifdef RP_EMU
- if(m==WM_COMMAND&&!teach::active){
+ if(playerSave::handleBrowser(m,w,l))return 0;
+ if(m==WM_KEYDOWN&&!teach::active&&!keysUI::editing&&(w==VK_F6||w==VK_F7)){
+  if(!(l&(1<<30)))playerSave::command(w==VK_F6?playerSave::ChooseSave:playerSave::ChooseLoad);
+  return 0;
+ }
+ if(m==WM_COMMAND&&!teach::active&&!keysUI::editing){
   playerSave::command(LOWORD(w));return 0;
  }
  if(m==WM_KEYDOWN&&!teach::active&&!keysUI::editing&&(w==VK_F4||w==VK_F5||w==VK_F9)){
@@ -310,16 +317,54 @@ int play(Footer f){
    if(saveTest=="read"&&frame==720)SendMessageW(window,WM_COMMAND,playerSave::Previous,0);
    if(saveTest=="read"&&frame==780)SendMessageW(window,WM_KEYDOWN,VK_F9,0);
   }
+  if(frame==60&&(resumeGame||loadBrowser)){
+   if(resumeGame){
+    int latest=slots::latest(saves,gameID);
+    if(latest>=0){playerSave::chosen=latest;playerSave::request=playerSave::LoadSlot;}
+    else playerSave::report("No snapshot found");
+   }else playerSave::request=playerSave::ChooseLoad;
+   resumeGame=loadBrowser=false;
+  }
+  if(!slotTest.empty()){
+   if(slotTest=="write"&&(frame==3500||frame==4000))SendMessageW(window,WM_KEYDOWN,VK_F6,0);
+   if(slotTest=="read"&&frame==300)SendMessageW(window,WM_KEYDOWN,VK_F7,0);
+  }
+  if(playerSave::request==playerSave::ChooseSave||playerSave::request==playerSave::ChooseLoad){
+   playerSave::openBrowser(saves,state.size+state.identity.size()+8,playerSave::request==playerSave::ChooseSave);
+   playerSave::request=0;
+  }
+  if(playerSave::browser){
+   renderOverlay();
+   playerSave::refresh=true;
+   if(!slotTest.empty()){
+    int index=frame==4000?2:1;
+    if(slotTest=="read"){
+     require(!playerSave::tiles[1].thumb.empty()&&!playerSave::tiles[2].thumb.empty()&&playerSave::tiles[1].thumb!=playerSave::tiles[2].thumb,"Missing or identical previews");
+     auto W=screen.extent.width,H=screen.extent.height;
+     ofstream out(testDir/"browser.bmp",ios::binary);
+     BITMAPFILEHEADER bf{0x4d42,54+W*H*4,0,0,54};
+     BITMAPINFOHEADER bi{40,LONG(W),-LONG(H),1,32,BI_RGB};
+     out.write((char*)&bf,14);out.write((char*)&bi,40);out.write((char*)screen.pixels,W*H*4);
+    }
+    auto rect=playerSave::bounds(index);
+    SendMessageW(window,WM_LBUTTONDOWN,0,MAKELPARAM(rect.left+32,rect.top+32));
+    require(!playerSave::browser&&playerSave::chosen==index,"Slot selection failed");
+   }else{Sleep(16);next=Clock::now();continue;}
+  }
   if(playerSave::request){
    int action=playerSave::request;playerSave::request=0;
-   bool writing=action==playerSave::Write;
-   if(!writing&&!testing&&MessageBoxW(window,L"Resume the saved position? Unsaved gameplay will be lost. Your memory card will be kept.",L"Load quick save",MB_YESNO|MB_DEFBUTTON2)!=IDYES)continue;
+   bool writing=action==playerSave::Write||action==playerSave::StoreSlot;
+   int slot=(action==playerSave::StoreSlot||action==playerSave::LoadSlot)?playerSave::chosen:0;
+   state.file=slots::path(saves,gameID,slot);
+   if(action==playerSave::StoreSlot&&!testing&&fs::exists(state.file)&&MessageBoxW(window,L"Replace this saved position?",L"Overwrite save",MB_YESNO|MB_DEFBUTTON2)!=IDYES)continue;
+   if(!writing&&!testing&&frame>60&&MessageBoxW(window,L"Resume the saved position? Unsaved gameplay will be lost. Your memory card will be kept.",L"Load game",MB_YESNO|MB_DEFBUTTON2)!=IDYES)continue;
    try{
     save();
-    if(writing)state.write();
+    if(writing)state.write(picture,screen.extent.width,screen.extent.height);
     else{
      state.read(action==playerSave::Previous,mem,len);
      if(snd.h)waveOutReset(snd.h);
+     discIcons::hits.clear();
      paused=false;keysUI::editing=keysUI::capture=false;
      memset(keysUI::down,0,sizeof keysUI::down);memset(keysUI::tap,0,sizeof keysUI::tap);
     }
@@ -334,7 +379,8 @@ int play(Footer f){
      require(rejected&&hash==ramHash(),"Corrupt save not rejected safely");
      logFile<<"PASS damaged save rejected"<<endl;
     }
-    playerSave::report(writing?"Quick save complete":"Quick save loaded");
+    playerSave::report(playerSave::title(slot)+(writing?" saved":" loaded"));
+    if(!slotTest.empty())logFile<<"SLOT "<<slot<<" RAM="<<ramHash()<<" frame="<<frame<<endl;
     if(testing)logFile<<"PASS "<<(writing?"write":"read")<<" RAM="<<ramHash()<<" card="<<playerSave::fingerprint(mem,len)<<" size="<<state.size<<endl;
    }catch(exception& e){
     if(testing)throw;
