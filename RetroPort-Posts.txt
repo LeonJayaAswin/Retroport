@@ -1,0 +1,23 @@
+INSTAGRAM
+
+Which PS1 game would you boot up first? 🎮
+
+I built RetroPort to play my PS1 discs on Windows. My favorite part? I can pause mid-jump, save the moment, and find it later by screenshot.
+
+Crash Bandicoot, Silent Hill or Resident Evil 2? Drop your pick below.
+
+#RetroPort #PS1 #RetroGaming #IndieDev
+
+LINKEDIN
+
+Could I save a jump halfway through and land it tomorrow?
+
+That became a test for RetroPort, a Windows app I built for playing PS1 disc images. Pick a folder, launch a game, and map the controls to your keyboard, mouse or Xbox controller.
+
+The trickiest part was testing saves. Two different save files can show the same loading screen. So I moved the test into gameplay, compared each preview with the frame it came from, and checked that loading restored the saved game memory.
+
+I tested two slots each in Crash Bandicoot, Silent Hill and Resident Evil 2. The video shows the actual interface and gameplay.
+
+Which PS1 game should I test next?
+
+#RetroPort #GameDevelopment #CPP #Vulkan
