@@ -1,10 +1,16 @@
 #include "display.hpp"
+#include <memory>
 #include <libretro.h>
 #include <xinput.h>
 #include <mmsystem.h>
 #include <shlobj.h>
+#ifdef RP_EMU
+#include "../recompile/player_save.hpp"
+#include "../recompile/video_mode.hpp"
+#endif
 HWND window;
 bool quit=false,paused=false,testing=false;
+bool fastForward=false;
 int frame=0,shown=0,changes=0;
 uint64_t lastHash=0,audioFrames=0;
 ofstream logFile;
@@ -25,10 +31,22 @@ bool environment(unsigned c,void* p){
    }return true;
   case RETRO_ENVIRONMENT_GET_VARIABLE:{
    auto v=(retro_variable*)p;
+#ifdef RP_EMU
+   if(!strcmp(v->key,"pcsx_rearmed_neon_enhancement_enable")){
+    if(!videoTest.empty())logFile<<"enhancement queried "<<videoMode::quality<<endl;
+    v->value=videoMode::quality>=videoMode::Enhanced?"enabled":"disabled";return true;
+   }
+#endif
    if(!options.count(v->key)){v->value=nullptr;return false;}
    v->value=options[v->key].c_str();return true;
   }
-  case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE:*(bool*)p=false;return true;
+  case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE:
+#ifdef RP_EMU
+   *(bool*)p=videoMode::update;videoMode::update=false;
+#else
+   *(bool*)p=false;
+#endif
+   return true;
   case RETRO_ENVIRONMENT_SET_MESSAGE:if(testing)logFile<<((retro_message*)p)->msg<<endl;return true;
   case RETRO_ENVIRONMENT_SHUTDOWN:quit=true;return true;
   default:return false;
@@ -44,7 +62,7 @@ struct Sound{
  }
  void push(const int16_t* data,size_t n){
   audioFrames+=n;
-  if(!h)return;
+  if(!h||fastForward)return;
   while(n){
    auto& b=blocks[index];auto& head=b.header;
    if(head.dwFlags&WHDR_INQUEUE)return;
@@ -61,8 +79,8 @@ Sound* sound;
 size_t audio(const int16_t* p,size_t n){sound->push(p,n);return n;}
 void sample(int16_t l,int16_t r){static int16_t buf[1024];static int i=0;buf[i++]=l;buf[i++]=r;if(i==1024){audio(buf,512);i=0;}}
 #ifdef RP_EMU
-#include "../recompile/player_save.hpp"
 #include "../recompile/slot_browser.hpp"
+#include "../recompile/pause_menu.hpp"
 vector<unsigned> picture;
 unsigned lastWidth=0,lastHeight=0;
 void poll(){}
@@ -74,13 +92,21 @@ void renderOverlay(){
  auto& d=*display;
  auto& ui=keysUI::overlay;
  GdiFlush();
- memcpy(ui.screen,picture.data(),picture.size()*4);
+ if(videoMode::quality!=videoMode::Original&&!teach::active&&!playerSave::browser&&!videoMode::raw.empty())
+  videoMode::filter(ui.screen,ui.W,ui.H);
+ else memcpy(ui.screen,picture.data(),picture.size()*4);
  if(playerSave::browser)playerSave::drawBrowser();
+ else if(paused)pauseUI::draw();
  else if(teach::active)teach::paint();
  else{discIcons::paint();ui.paint();playerSave::draw();playerSave::refresh=false;}
- for(size_t i=0;i<size_t(ui.W)*ui.H;i++){
-  auto c=ui.screen[i];
-  d.pixels[i]=0xff000000|(d.bgra?c:((c&255)<<16)|(c&0xff00)|((c>>16)&255));
+ for(int y=0;y<ui.H;y++){
+  auto src=ui.screen+y*ui.W;
+  auto dst=d.pixels+(y+videoMode::top)*d.extent.width+videoMode::left;
+  if(d.bgra){memcpy(dst,src,ui.W*4);continue;}
+  for(int x=0;x<ui.W;x++){
+  auto c=src[x];
+  dst[x]=0xff000000|(d.bgra?c:((c&255)<<16)|(c&0xff00)|((c>>16)&255));
+  }
  }
  d.present();
 }
@@ -105,6 +131,22 @@ void video(const void* data,unsigned w,unsigned h,size_t pitch){
  try{
   auto& d=*display;auto [W,H]=d.extent;
 
+#ifdef RP_EMU
+  videoMode::rw=w;videoMode::rh=h;videoMode::raw.resize(size_t(w)*h);
+  for(unsigned y=0;y<h;y++){
+   auto row=(const uint8_t*)data+size_t(y)*pitch;
+   for(unsigned x=0;x<w;x++){
+    unsigned c;
+    if(pixelType==RETRO_PIXEL_FORMAT_XRGB8888)c=((const uint32_t*)row)[x];
+    else{
+     unsigned b=((const uint16_t*)row)[x];
+     c=pixelType==RETRO_PIXEL_FORMAT_RGB565?((b&0xf800)<<8)|((b&0x7e0)<<5)|((b&31)<<3):((b&0x7c00)<<9)|((b&0x3e0)<<6)|((b&31)<<3);
+    }
+    videoMode::raw[y*w+x]=c|0xff000000u;
+   }
+  }
+  videoMode::original(picture,keysUI::overlay.W,keysUI::overlay.H);
+#else
   for(unsigned y=0;y<H;y++){
    auto row=(const uint8_t*)data+size_t(y*h/H)*pitch;
    for(unsigned x=0;x<W;x++){
@@ -115,17 +157,23 @@ void video(const void* data,unsigned w,unsigned h,size_t pitch){
      if(pixelType==RETRO_PIXEL_FORMAT_RGB565)c=((b&0xf800)<<8)|((b&0x7e0)<<5)|((b&31)<<3);
      else c=((b&0x7c00)<<9)|((b&0x3e0)<<6)|((b&31)<<3);
     }
-#ifdef RP_EMU
-    picture[y*W+x]=c|0xff000000u;
-#else
     if(!d.bgra)c=(c&0xff00)|((c&255)<<16)|((c>>16)&255);
     d.pixels[y*W+x]=c|0xff000000u;
-#endif
    }
   }
+#endif
 #ifdef RP_EMU
+  if(!textureTest.empty()&&frame>=3300&&frame%30==29){
+   auto file=testDir/("raw-"+to_string(frame)+".bmp");
+   ofstream out(file,ios::binary);
+   BITMAPFILEHEADER bf{0x4d42,54+w*h*4,0,0,54};
+   BITMAPINFOHEADER bi{40,LONG(w),-LONG(h),1,32,BI_RGB};
+   out.write((char*)&bf,14);out.write((char*)&bi,40);out.write((char*)videoMode::raw.data(),w*h*4);
+   logFile<<"Texture "<<frame<<" "<<w<<"x"<<h<<" changed="<<(videoMode::textures?videoMode::textures(-1):0)<<endl;
+  }
   lastWidth=w;lastHeight=h;
-  discIcons::detect(picture,W,H,w,h);
+  if(fastForward&&shown%4){shown++;return;}
+  discIcons::detect(picture,keysUI::overlay.W,keysUI::overlay.H,w,h);
   if(testing&&frame%120!=119&&shown) {shown++;return;}
   renderOverlay();
 #else
@@ -156,6 +204,13 @@ void video(const void* data,unsigned w,unsigned h,size_t pitch){
 }
 LRESULT CALLBACK playProc(HWND h,UINT m,WPARAM w,LPARAM l){
 #ifdef RP_EMU
+ if(m==WM_LBUTTONDOWN&&videoMode::mode==videoMode::Borderless&&(GetKeyState(VK_MENU)&0x8000)&&!teach::active&&!playerSave::browser&&!keysUI::editing){
+  ReleaseCapture();SendMessageW(h,WM_NCLBUTTONDOWN,HTCAPTION,0);return 0;
+ }
+ if(!teach::active&&!playerSave::browser&&!keysUI::editing&&videoMode::message(h,m,w,l))return 0;
+ if(m>=WM_MOUSEFIRST&&m<=WM_MOUSELAST&&!keysUI::editing)
+  l=MAKELPARAM(short(LOWORD(l))-videoMode::left,short(HIWORD(l))-videoMode::top);
+ if(!keysUI::editing&&!teach::active&&!playerSave::browser&&pauseUI::handle(m,w,l))return 0;
  if(playerSave::handleBrowser(m,w,l))return 0;
  if(m==WM_KEYDOWN&&!teach::active&&!keysUI::editing&&(w==VK_F6||w==VK_F7)){
   if(!(l&(1<<30)))playerSave::command(w==VK_F6?playerSave::ChooseSave:playerSave::ChooseLoad);
@@ -176,8 +231,6 @@ LRESULT CALLBACK playProc(HWND h,UINT m,WPARAM w,LPARAM l){
   }
   return 0;
  }
- if(m==WM_KEYDOWN&&w==VK_ESCAPE&&!keysUI::editing){quit=true;return 0;}
- if(m==WM_KEYDOWN&&w==VK_F2&&!keysUI::editing&&!(l&(1<<30))){paused=!paused;return 0;}
  return keysUI::proc(h,m,w,l);
 #else
  if(m==WM_CLOSE){quit=true;return 0;}
@@ -207,7 +260,9 @@ int play(Footer f){
 #ifdef RP_EMU
  if(testing){saves=testDir/"saves";fs::create_directories(saves);}
  card=saves/(gameID+".mcr");
- auto dll=LoadLibraryW((self.parent_path()/"native"/"pcsx_rearmed_libretro.dll").c_str());
+ auto dll=LoadLibraryW((self.parent_path()/"native"/"retro_texture.dll").c_str());
+ if(dll)videoMode::textures=reinterpret_cast<videoMode::TextureSwitch>(GetProcAddress(dll,"retroport_textures"));
+ if(!dll)dll=LoadLibraryW((self.parent_path()/"native"/"pcsx_rearmed_libretro.dll").c_str());
  require(dll,"Missing PCSX-ReARMed core");
  teach::load(saves/(gameID+".icons"));
  keysUI::config=(saves/(gameID+".ini")).wstring();
@@ -237,18 +292,20 @@ int play(Footer f){
 #endif
  HMENU bar=nullptr;
 #ifdef RP_EMU
- bar=playerSave::create();
+ bar=playerSave::create();videoMode::setup(GetSubMenu(bar,1));
 #endif
  AdjustWindowRect(&rect,style,bar!=nullptr);
  window=CreateWindowW(wc.lpszClassName,(self.stem().wstring()+L"   |   RetroPort    -    Space pauses   /   Esc exits").c_str(),style,CW_USEDEFAULT,CW_USEDEFAULT,rect.right-rect.left,rect.bottom-rect.top,nullptr,bar,wc.hInstance,nullptr);
  require(window,"Cannot open player window.");ShowWindow(window,SW_SHOW);
- Display screen;display=&screen;screen.init(window);
 #ifdef RP_EMU
- SetWindowTextW(window,(source.stem().wstring()+L"  |  RetroPort   F1 controls   F2 pause   F3 teach icon   Esc exit").c_str());
- keysUI::overlay.init(screen.extent.width,screen.extent.height);
- picture.resize(screen.extent.width*screen.extent.height);
+ videoMode::apply(window);
 #endif
- if(testing)logFile<<"Vulkan: "<<screen.gpu<<endl;
+ auto owner=std::make_unique<Display>();display=owner.get();display->init(window);
+#ifdef RP_EMU
+ SetWindowTextW(window,(source.stem().wstring()+L"  |  RetroPort   F1 controls   F2 pause   Esc menu   Hold Tab to speed up").c_str());
+ videoMode::resize(*display,picture);
+#endif
+ if(testing)logFile<<"Vulkan: "<<display->gpu<<endl;
  Sound snd;sound=&snd;
  retro_set_environment(environment);retro_set_video_refresh(video);retro_set_audio_sample_batch(audio);retro_set_audio_sample(sample);
  retro_set_input_poll(poll);retro_set_input_state(input);retro_init();
@@ -268,6 +325,8 @@ int play(Footer f){
  playerSave::State state{saves/(gameID+".quick"),"RPQS1:"+gameID,retro_serialize_size(),retro_serialize,retro_unserialize};
  vector<char> persisted;
  if(mem&&len&&fs::exists(card))persisted.assign(mem,mem+len);
+ uint64_t pauseHashes[3]{};
+ vector<unsigned> expectedPreview[3];
  auto ramHash=[&]{
   auto n=retro_get_memory_size(RETRO_MEMORY_SYSTEM_RAM);
   auto data=retro_get_memory_data(RETRO_MEMORY_SYSTEM_RAM);
@@ -294,6 +353,52 @@ int play(Footer f){
   if(quit)break;
 #ifdef RP_EMU
   if(!keysUI::running)break;
+  if(videoTest=="pause"){
+#include "../recompile/pause_test.hpp"
+   if(quit)break;
+  }
+  if(!textureTest.empty()&&frame%600==0)logFile<<"RAM "<<frame<<" "<<ramHash()<<endl;
+  if(!textureTest.empty()&&frame==60){
+   auto sample=state;
+   sample.file=slots::path(self.parent_path()/"tests"/"slots"/gameID/"saves",gameID,1);
+   sample.read(false,mem,len);
+   logFile<<"Restored reference RAM="<<ramHash()<<endl;
+  }
+  if(!videoTest.empty()){
+   if(videoTest=="icons"&&frame==0)SendMessageW(window,WM_COMMAND,videoMode::Enhanced,0);
+   if(videoTest=="icons"&&frame==1850)SendMessageW(window,WM_KEYDOWN,VK_F11,0);
+   if(frame==0){
+    if(videoTest=="restore")require(videoMode::mode==videoMode::Borderless&&videoMode::quality==videoMode::Enhanced,"Display preferences lost");
+    if(videoTest=="switch"){
+     SendMessageW(window,WM_COMMAND,videoMode::Windowed,0);
+     SendMessageW(window,WM_COMMAND,videoMode::Original,0);
+    }
+   }
+   if(frame==150)SendMessageW(window,WM_COMMAND,videoMode::Windowed,0);
+   if(videoTest=="switch"){
+    if(frame==3380)SendMessageW(window,WM_SYSKEYDOWN,VK_F10,0);
+    if(frame==3550)SendMessageW(window,WM_KEYDOWN,VK_F8,0);
+    if(frame==3670)SendMessageW(window,WM_KEYDOWN,VK_F11,0);
+    if(frame==3780)SendMessageW(window,WM_KEYDOWN,VK_F8,0);
+    if(frame==3970)SendMessageW(window,WM_SYSKEYDOWN,VK_RETURN,1<<29);
+    if(frame==4090)SendMessageW(window,WM_COMMAND,videoMode::Borderless,0);
+   }
+  }
+  if(videoMode::changed&&!IsIconic(window)){
+   owner.reset();display=nullptr;
+   videoMode::apply(window);
+   owner=std::make_unique<Display>();display=owner.get();display->init(window);
+   videoMode::resize(*display,picture);
+   videoMode::original(picture,keysUI::overlay.W,keysUI::overlay.H);
+   renderOverlay();next=Clock::now();
+  }
+  if(!videoTest.empty()&&(frame==10||frame==170||frame==3400||frame==3600||frame==3700||frame==3900||frame==4000||frame==4100)){
+   RECT c{};GetClientRect(window,&c);
+   require(c.right==int(display->extent.width)&&c.bottom==int(display->extent.height),"Vulkan size mismatch");
+   require(keysUI::overlay.W*3==keysUI::overlay.H*4,"Aspect ratio mismatch");
+   require(bool(GetMenu(window))==(videoMode::mode==videoMode::Windowed),"Wrong window decoration");
+   logFile<<"DISPLAY "<<frame<<" mode="<<videoMode::mode<<" quality="<<videoMode::quality<<" client="<<c.right<<"x"<<c.bottom<<" source="<<lastWidth<<"x"<<lastHeight<<endl;
+  }
   if(!saveTest.empty()){
    if(frame==60){
     if(saveTest=="write"){
@@ -340,11 +445,11 @@ int play(Footer f){
     int index=frame==4000?2:1;
     if(slotTest=="read"){
      require(!playerSave::tiles[1].thumb.empty()&&!playerSave::tiles[2].thumb.empty()&&playerSave::tiles[1].thumb!=playerSave::tiles[2].thumb,"Missing or identical previews");
-     auto W=screen.extent.width,H=screen.extent.height;
+     auto W=display->extent.width,H=display->extent.height;
      ofstream out(testDir/"browser.bmp",ios::binary);
      BITMAPFILEHEADER bf{0x4d42,54+W*H*4,0,0,54};
      BITMAPINFOHEADER bi{40,LONG(W),-LONG(H),1,32,BI_RGB};
-     out.write((char*)&bf,14);out.write((char*)&bi,40);out.write((char*)screen.pixels,W*H*4);
+     out.write((char*)&bf,14);out.write((char*)&bi,40);out.write((char*)display->pixels,W*H*4);
     }
     auto rect=playerSave::bounds(index);
     SendMessageW(window,WM_LBUTTONDOWN,0,MAKELPARAM(rect.left+32,rect.top+32));
@@ -360,13 +465,26 @@ int play(Footer f){
    if(!writing&&!testing&&frame>60&&MessageBoxW(window,L"Resume the saved position? Unsaved gameplay will be lost. Your memory card will be kept.",L"Load game",MB_YESNO|MB_DEFBUTTON2)!=IDYES)continue;
    try{
     save();
-    if(writing)state.write(picture,screen.extent.width,screen.extent.height);
+    if(writing)state.write(picture,keysUI::overlay.W,keysUI::overlay.H);
     else{
      state.read(action==playerSave::Previous,mem,len);
      if(snd.h)waveOutReset(snd.h);
      discIcons::hits.clear();
-     paused=false;keysUI::editing=keysUI::capture=false;
+     if(paused)pauseUI::show(false);
+     keysUI::editing=keysUI::capture=false;
      memset(keysUI::down,0,sizeof keysUI::down);memset(keysUI::tap,0,sizeof keysUI::tap);
+    }
+    if(videoTest=="pause"){
+     require(slot==1||slot==2,"Wrong pause slot");
+     if(writing){
+      pauseHashes[slot]=ramHash();
+      auto& ui=keysUI::overlay;
+      auto& ref=expectedPreview[slot];ref.clear();
+      for(int y=0;y<slots::th;y++)for(int x=0;x<slots::tw;x++)
+       ref.push_back(picture[(y*ui.H/slots::th)*ui.W+x*ui.W/slots::tw]);
+     }
+     else require(!paused&&pauseHashes[slot]==ramHash(),"Wrong restored position");
+     logFile<<"PAUSE "<<(writing?"saved":"restored")<<" slot "<<slot<<" RAM="<<ramHash()<<endl;
     }
     if(saveTest=="read"&&action==playerSave::Read){
      auto probe=state;
@@ -387,6 +505,10 @@ int play(Footer f){
     MessageBoxA(window,e.what(),"RetroPort saves",MB_ICONERROR);
    }
    next=Clock::now();
+  }
+  if(paused){
+   if(!IsIconic(window))renderOverlay();
+   Sleep(20);next=Clock::now();continue;
   }
   if(testing)require(!teach::active,"Test left teach mode open");
   if(teach::active){renderOverlay();Sleep(16);next=Clock::now();continue;}
@@ -435,6 +557,15 @@ int play(Footer f){
 #endif
   if(paused||IsIconic(window)){Sleep(30);next=Clock::now();continue;}
 #ifdef RP_EMU
+  // Keep game and CD timing intact. Only release host pacing and mute playback.
+  bool accelerate=keysUI::down[VK_TAB]&&find(keysUI::keys,keysUI::keys+keysUI::N,VK_TAB)==keysUI::keys+keysUI::N;
+  if(accelerate!=fastForward){
+   fastForward=accelerate;
+   if(snd.h)waveOutReset(snd.h);
+   next=Clock::now();
+   if(testing)logFile<<"Fast forward "<<fastForward<<" frame="<<frame<<endl;
+   else playerSave::report(fastForward?"Fast forward    Release Tab to return":"Normal speed");
+  }
   int oldShown=shown;
 #endif
   retro_run();
@@ -442,12 +573,16 @@ int play(Footer f){
   if(!testing&&oldShown==shown&&(playerSave::refresh||!playerSave::notice.empty()||!discIcons::hits.empty()))renderOverlay();
   if(testing&&!script.empty()&&frame%120==119){
    renderOverlay();
+   if(!textureTest.empty()){
+    require(videoMode::textures!=nullptr,"Texture core unavailable");
+    logFile<<"Texture test "<<frame<<" RAM="<<ramHash()<<" src="<<lastWidth<<"x"<<lastHeight<<" changed="<<videoMode::textures(-1)<<endl;
+   }
    logFile<<frame<<" replacements="<<discIcons::hits.size()<<" xbox="<<keysUI::xbox<<" cross="<<keysUI::keys[0]<<endl;
-   auto W=screen.extent.width,H=screen.extent.height;
+   auto W=display->extent.width,H=display->extent.height;
    ofstream out(testDir/"frames"/("frame-"+to_string(frame)+".bmp"),ios::binary);
    BITMAPFILEHEADER bf{0x4d42,54+W*H*4,0,0,54};
    BITMAPINFOHEADER bi{40,LONG(W),-LONG(H),1,32,BI_RGB};
-   out.write((char*)&bf,14);out.write((char*)&bi,40);out.write((char*)screen.pixels,W*H*4);
+   out.write((char*)&bf,14);out.write((char*)&bi,40);out.write((char*)display->pixels,W*H*4);
   }
 #endif
   frame++;
@@ -463,6 +598,7 @@ int play(Footer f){
 #else
   if(testing&&frame>=600)break;
 #endif
+  if(fastForward){next=Clock::now();continue;}
   next+=step;if(Clock::now()>next+step*3)next=Clock::now();
   this_thread::sleep_until(next);
  }
@@ -470,13 +606,12 @@ int play(Footer f){
  if(testing)logFile<<"frames="<<frame<<" video callbacks="<<shown<<" changes="<<changes<<" audioFrames="<<audioFrames<<endl;
  require(videoError.empty(),videoError);
 #ifdef RP_EMU
- if(testing)require(frame==limitFrames&&changes>2&&shown>100,"No sustained game output.");
+ if(testing)require(frame==(videoTest=="pause"?limitFrames-1:limitFrames)&&(changes>2||!textureTest.empty())&&shown>100,"No sustained game output.");
 #else
  if(testing)require(frame==600&&changes>8&&shown>100,"No sustained game output.");
 #endif
  return 0;
 }
-
 
 
 

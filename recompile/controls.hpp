@@ -68,6 +68,7 @@ string padName(int k){
 }
 void press(int k){
 #ifdef RP_EMU
+ if(k==VK_F8||k==VK_F10||k==VK_F11||k==VK_F12)return;
  if(k==VK_F2||k==VK_F3||k==VK_F4||k==VK_F6||k==VK_F7||k==VK_F9||(k==VK_F5&&capture))return;
 #endif
  if(k==VK_F1||k==VK_ESCAPE){

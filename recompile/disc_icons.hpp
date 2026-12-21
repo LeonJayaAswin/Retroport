@@ -23,7 +23,7 @@ int action(uint32_t hash){
 }
 void exact(const vector<unsigned>& image,int W,int H,unsigned w,unsigned h){
  hits.clear();
- if(w!=320||h!=240||W<320||H<240)return;
+ if(!((w==320&&h==240)||(w==640&&h==480))||W<320||H<240)return;
  static uint8_t values[240][320];
  for(int y=0;y<240;++y){
   const auto* row=image.data()+((y*H+239)/240)*W;

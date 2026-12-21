@@ -63,13 +63,39 @@ Mouse support covers button presses. Movement and aiming depend on the game's or
 
 | Shortcut | Action |
 | --- | --- |
+| **Tab** (hold) | Fast-forward through long intros and loading screens with muted audio. Release for normal speed. A custom Tab binding takes priority. |
 | **F1** | Open the binding editor. Click a binding or select it with arrows and Enter, then press the new input. |
 | **F2** | Pause or resume. |
 | **F3** | Teach RetroPort a missed button icon. |
 | **F4** | Toggle the bottom control strip. Also available under **View → Show bottom controls**. |
 | **F5** | Quick save during gameplay. Inside the F1 editor, reset bindings to defaults. |
 | **F9** | Load the latest quick save after confirmation. |
-| **Esc** | Cancel binding capture, close the active menu, or exit gameplay. |
+| **Esc** | Open the pause menu, resume gameplay, or go back in a submenu. |
+
+For Crash Bandicoot (Europe, Australia), press Start (Enter) on the title menu, then Cross (left click or Xbox A) on N. Sanity Beach. Leaving the title menu idle starts a cinematic after a loading screen. The pause menu shows your current Start and Cross bindings.
+
+### Pause menu
+
+During disc play, press **Esc** or **F2** to freeze gameplay and audio, including in fullscreen. Click a row or use Up and Down to select it. Left and Right cycle display modes, texture settings and the control strip. Press Enter to select. The game stays paused through display changes. New texture sampling takes effect when gameplay resumes.
+
+Choose **Save game** or **Load game** to see Quick save and five numbered slots with screenshots and timestamps. Select a slot with the mouse or use the arrow keys and Enter. Esc returns to the pause menu. Saving keeps the game paused. Confirming a load resumes the saved position in the current display mode.
+
+Choose **Quit game** and confirm to exit. The warning defaults to **Cancel**. Press Esc to dismiss it. Save first through **Save game**, F5 or F6 if you want to keep your current position.
+
+### Display and texture filtering
+
+Choose **View** while playing a disc. RetroPort remembers window mode and filtering separately for each game. Press **F12** to reopen the View menu when the window frame is hidden.
+
+| Shortcut | Action |
+| --- | --- |
+| **F10** | Toggle a borderless window. Hold Alt and drag with the left mouse button to move it. |
+| **F11** or **Alt+Enter** | Toggle monitor-sized fullscreen. The player preserves 4:3 with side bars on widescreen displays. |
+| **F8** | Cycle through Original pixels, Smooth filtering, Enhanced 2x, and AI textures 2x. |
+| **F12** | Open display options from any window mode during gameplay. |
+
+**Original pixels** uses nearest-neighbor scaling. **Smooth filtering** blends adjacent pixels. **Enhanced 2x** requests higher rendering resolution from the emulator and filters the result. Low-resolution frames can also use Scale2x edge smoothing. The higher resolution can improve 3D edges, but original textures, videos, and pre-rendered backgrounds retain their source detail. If a game slows down or shows graphical glitches, switch back to Original pixels. These settings apply to **Play disc**.
+
+**AI textures 2x** uses a small trained model to reconstruct samples from neighboring texture pixels on 3D polygons before shading. It keeps the same render resolution as Enhanced 2x. Expect subtle changes on clothing and surfaces. Sprites, video and flat background images receive no dedicated enhancement. This mode costs extra CPU time and requires the [modified graphics core](texture/README.md) in native/retro_texture.dll.
 
 ### In-game button icons
 

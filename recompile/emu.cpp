@@ -22,7 +22,7 @@ Path source, testDir;
 string gameID;
 struct Step{int start,end,mask;};
 vector<Step> script;
-string saveTest,slotTest;
+string saveTest,slotTest,videoTest,textureTest;
 bool resumeGame=false,loadBrowser=false;
 int limitFrames=1800;
 string resolveImage(){
@@ -72,6 +72,14 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,LPWSTR,int){
    testDir=self.parent_path()/"tests"/"compat"/source.extension().string().substr(1);
    if(n>=6){
     ifstream steps{Path(args[5])};Step step;
+    if(n>=8&&wstring(args[6])==L"--texture-test"){
+     textureTest=Path(args[7]).string();
+     require(textureTest=="before"||textureTest=="after","Invalid texture test");
+    }
+    if(n>=8&&wstring(args[6])==L"--video-test"){
+     videoTest=Path(args[7]).string();
+     require(videoTest=="switch"||videoTest=="restore"||videoTest=="icons"||videoTest=="pause","Invalid display test");
+    }
     if(n>=8&&wstring(args[6])==L"--slot-test"){
      slotTest=Path(args[7]).string();
      require(slotTest=="write"||slotTest=="read","Invalid slot test");
@@ -87,8 +95,10 @@ int WINAPI wWinMain(HINSTANCE,HINSTANCE,LPWSTR,int){
    }
    if(!saveTest.empty())testDir=self.parent_path()/"tests"/"saves"/gameID;
    if(!slotTest.empty())testDir=self.parent_path()/"tests"/"slots"/gameID;
+   if(!videoTest.empty())testDir=self.parent_path()/"tests"/"display"/gameID;
+   if(!textureTest.empty())testDir=self.parent_path()/"tests"/"texture"/gameID/textureTest;
    fs::create_directories(testDir);
-   logFile.open(testDir/(!slotTest.empty()?slotTest+".log":saveTest.empty()?"compat-test.log":saveTest+".log"));
+   logFile.open(testDir/(!videoTest.empty()?videoTest+".log":!slotTest.empty()?slotTest+".log":saveTest.empty()?"compat-test.log":saveTest+".log"));
   }
   HANDLE lock=testing?nullptr:CreateMutexW(nullptr,FALSE,(L"Local\\RetroPortDisc-"+Path(gameID).wstring()).c_str());
   require(testing||(lock&&GetLastError()!=ERROR_ALREADY_EXISTS),"This disc is already running.");
