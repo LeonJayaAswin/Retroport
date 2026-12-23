@@ -1,0 +1,20 @@
+INSTAGRAM
+
+Watch the action button in Silent Hill. Left click becomes P, then Xbox A, right inside the game.
+
+RetroPort uses one AI model to recognize supported button prompts and a second to improve 3D textures. And yes, that mid-jump save in Crash Bandicoot is real.
+
+#RetroPort #PS1 #RetroGaming #GameDev
+
+LINKEDIN
+
+I kept running into the same problem playing PS1 games on Windows. I could remap the controls, but the game still showed me the original PlayStation buttons.
+
+In RetroPort, I built a prompt recognition system that uses an offline classifier and known icon patterns. When it recognizes a prompt, the player draws the current keyboard, mouse or Xbox binding in its place. The Silent Hill footage shows the same action mapped three ways.
+
+A separate model improves texture sampling on 3D surfaces. The comparison uses the same frame at the same resolution so you can see the difference on the curve of the question mark on a Crash Bandicoot crate.
+
+My favorite test was saving Crash Bandicoot in midair, choosing the screenshot, and finishing the jump.
+
+#RetroPort #GameDevelopment #ComputerVision #CPP
+
